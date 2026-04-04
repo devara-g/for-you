@@ -7,27 +7,39 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     /* ═══════════════════════════════════════
-       RESET & BASE
+       RETRO PIXEL THEME - 8-BIT STYLE
     ═══════════════════════════════════════ */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg:      #0a0a0f;
-      --surface: #13131c;
-      --border:  #2a2a3d;
-      --pink:    #ff6b9d;
-      --teal:    #4fffcb;
-      --yellow:  #ffe57a;
-      --purple:  #c084fc;
-      --dim:     #8888aa;
-      --white:   #e8e8f0;
-      --font:    'Press Start 2P', monospace;
+    *, *::before, *::after { 
+      box-sizing: border-box; margin: 0; padding: 0; 
+      image-rendering: pixelated;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
     }
 
-    html, body { width: 100%; height: 100%; overflow: hidden; }
+    :root {
+      --bg:      #0d0221;
+      --bg-2:    #1a0b2e;
+      --surface: #251847;
+      --border:  #4a148c;
+      --pink:    #ff00ff;
+      --pink-2:  #ff1493;
+      --cyan:    #00ffff;
+      --yellow:  #ffff00;
+      --green:   #00ff00;
+      --purple:  #bf00ff;
+      --orange:  #ff6600;
+      --dim:     #7c4dff;
+      --white:   #e0e0e0;
+      --shadow:  rgba(255, 0, 255, 0.3);
+      --font:    'Press Start 2P', cursive;
+    }
+
+    html, body { 
+      width: 100%; height: 100%; overflow: hidden; 
+    }
 
     body {
-      background: var(--bg);
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
       font-family: var(--font);
       color: var(--white);
       display: flex;
@@ -35,26 +47,36 @@
       justify-content: center;
       position: relative;
       user-select: none;
+      cursor: crosshair;
     }
 
-    /* CRT */
+    /* CRT Effect */
     body::before {
       content: '';
       pointer-events: none;
       position: fixed; inset: 0; z-index: 1000;
       background: repeating-linear-gradient(
-        0deg, transparent, transparent 2px,
-        rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px
+        0deg, 
+        rgba(0,0,0,0.15), 
+        rgba(0,0,0,0.15) 2px,
+        transparent 2px, 
+        transparent 4px
       );
+      animation: scanline 8s linear infinite;
     }
+    
     body::after {
       content: '';
       pointer-events: none;
       position: fixed; inset: 0; z-index: 999;
-      background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.6) 100%);
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.6) 100%);
+      box-shadow: inset 0 0 100px rgba(0,0,0,0.8);
     }
 
-    #stars-canvas { position: fixed; inset: 0; z-index: 0; }
+    @keyframes scanline {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(10px); }
+    }
 
     .grid-bg {
       position: fixed; inset: 0; z-index: 1;
@@ -62,7 +84,24 @@
         linear-gradient(var(--border) 1px, transparent 1px),
         linear-gradient(90deg, var(--border) 1px, transparent 1px);
       background-size: 40px 40px;
-      opacity: 0.09;
+      opacity: 0.15;
+    }
+
+    /* Pixel Stars */
+    .stars-bg {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none;
+    }
+    .pixel-star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: var(--white);
+      animation: twinkle 3s infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; box-shadow: 0 0 8px var(--cyan); transform: scale(1.4); }
     }
 
     .particles-layer {
@@ -71,13 +110,14 @@
     }
     .px-particle {
       position: absolute;
-      animation: particleFly var(--dur) cubic-bezier(.2,.8,.4,1) forwards;
+      font-family: var(--font);
+      animation: particleFly var(--dur) steps(5) forwards;
       opacity: 0;
+      text-shadow: 2px 2px 0px rgba(0,0,0,0.5);
     }
     @keyframes particleFly {
-      0%   { opacity: 1; transform: translate(0,0) scale(1) rotate(0deg); }
-      80%  { opacity: 1; }
-      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(var(--rot)); }
+      0% { opacity: 1; transform: translate(0,0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.5); }
     }
 
     /* ═══════════════════════════════════════
@@ -87,459 +127,1185 @@
       position: absolute; z-index: 10;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      gap: 26px; padding: 24px; width: 100%;
+      gap: 20px; padding: 20px; width: 100%;
       opacity: 0; pointer-events: none;
-      transform: scale(0.95) translateY(12px);
-      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(.34,1.4,.64,1);
+      transform: scale(0.9);
+      transition: all 0.3s steps(3);
+      max-height: 100vh;
+      overflow-y: auto;
     }
     .screen.active {
       opacity: 1; pointer-events: all;
-      transform: scale(1) translateY(0);
+      transform: scale(1);
+      animation: glitchIn 0.5s steps(2);
     }
-    .screen.exit {
-      opacity: 0; pointer-events: none;
-      transform: scale(1.04) translateY(-10px);
-      transition: opacity 0.28s ease, transform 0.28s ease;
+    
+    @keyframes glitchIn {
+      0% { transform: translate(0); filter: hue-rotate(0deg); }
+      25% { transform: translate(-2px, 2px); filter: hue-rotate(90deg); }
+      50% { transform: translate(2px, -2px); filter: hue-rotate(180deg); }
+      75% { transform: translate(-2px, -2px); filter: hue-rotate(270deg); }
+      100% { transform: translate(0); filter: hue-rotate(0deg); }
     }
 
     /* ═══════════════════════════════════════
-       COMMON
+       COMMON COMPONENTS
     ═══════════════════════════════════════ */
     .label-dim {
-      font-size: 7px; color: var(--dim);
-      letter-spacing: 3px; text-transform: uppercase;
+      font-size: 8px; 
+      color: var(--cyan);
+      letter-spacing: 4px; 
+      font-weight: bold;
+      text-transform: uppercase;
+      opacity: 0.6;
+      animation: blink 2s infinite;
+      text-align: center;
     }
-    .label-blink { animation: blink 2.4s step-end infinite; }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    @keyframes blink { 50% { opacity: 0; } }
 
     .px-card {
       background: var(--surface);
-      border: 2px solid var(--border);
-      padding: 22px 26px; position: relative;
-      max-width: min(380px, 92vw); width: 100%;
+      border: 4px solid var(--border);
+      padding: 24px;
+      position: relative;
+      max-width: min(480px, 95vw);
+      width: 100%;
+      box-shadow: 8px 8px 0 rgba(0,0,0,0.5);
     }
-    .px-card::before,
-    .px-card::after { content:''; position:absolute; width:6px; height:6px; background:var(--bg); }
-    .px-card::before { top:-2px; left:-2px; }
-    .px-card::after  { top:-2px; right:-2px; }
-    .c-br { position:absolute; bottom:-2px; right:-2px; width:6px; height:6px; background:var(--bg); }
-    .c-bl { position:absolute; bottom:-2px; left:-2px;  width:6px; height:6px; background:var(--bg); }
+
+    .px-card::before, .px-card::after,
+    .c-tr, .c-bl, .c-br {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: var(--pink);
+    }
+    .px-card::before { top: -4px; left: -4px; }
+    .px-card::after { top: -4px; right: -4px; }
+    .c-bl { bottom: -4px; left: -4px; }
+    .c-br { bottom: -4px; right: -4px; }
 
     /* ═══════════════════════════════════════
        SCREEN 1 — CONFIRM
     ═══════════════════════════════════════ */
     .confirm-q {
-      font-size: 9px; line-height: 2.1;
-      text-align: center; color: var(--white);
+      font-size: 12px; 
+      line-height: 2;
+      text-align: center; 
+      color: var(--white);
+      text-shadow: 3px 3px 0 var(--border);
     }
-    .confirm-q span { color: var(--pink); }
+    .confirm-q span { 
+      color: var(--pink);
+      background: rgba(255,0,255,0.2);
+      padding: 4px;
+      text-shadow: 2px 2px 0 #800080;
+    }
 
-    .btn-row { display:flex; gap:18px; align-items:center; justify-content:center; flex-wrap:wrap; }
+    .btn-row { 
+      display: flex; 
+      gap: 20px; 
+      align-items: center; 
+      justify-content: center; 
+      flex-wrap: wrap; 
+    }
 
     .btn-yes {
-      background: var(--pink); color: var(--bg);
-      border: none; font-family: var(--font);
-      font-size: 8px; padding: 10px 22px; cursor: pointer;
-      box-shadow: 0 0 14px rgba(255,107,157,0.4);
-      transition:
-        font-size 0.35s cubic-bezier(.34,1.56,.64,1),
-        padding   0.35s cubic-bezier(.34,1.56,.64,1),
-        box-shadow 0.3s;
+      background: var(--pink);
+      color: var(--bg);
+      border: 4px solid var(--white);
+      font-family: var(--font);
+      font-size: 10px; 
+      padding: 12px 24px; 
+      cursor: pointer;
+      box-shadow: 
+        4px 4px 0 var(--border),
+        inset -4px -4px 0 rgba(0,0,0,0.3);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      text-transform: uppercase;
+      position: relative;
     }
-    .btn-yes:hover { background: #ff8db8; }
-    .btn-yes:active { transform: scale(0.94); }
+    .btn-yes:hover { 
+      background: var(--cyan);
+      transform: scale(var(--s, 1)) translate(-4px, -4px);
+      box-shadow: 8px 8px 0 var(--border);
+    }
+    .btn-yes:active { 
+      transform: scale(var(--s, 1)) translate(2px, 2px);
+      box-shadow: 0 0 0 var(--border);
+    }
 
     .btn-no {
-      background: none; border: 2px solid var(--border);
-      color: var(--dim); font-family: var(--font);
-      font-size: 7px; padding: 8px 16px; cursor: pointer;
-      transition: opacity 0.5s, color 0.2s, border-color 0.2s;
+      background: var(--surface);
+      border: 4px solid var(--dim);
+      color: var(--dim); 
+      font-family: var(--font);
+      font-size: 8px; 
+      padding: 10px 18px; 
+      cursor: pointer;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+      transition: all 0.2s;
     }
-    .btn-no:hover { color: var(--border); }
-
-    @keyframes yesShake {
-      0%  { transform: scale(1) rotate(0); }
-      25% { transform: scale(1.1) rotate(-2deg); }
-      60% { transform: scale(1.08) rotate(2deg); }
-      100%{ transform: scale(1) rotate(0); }
+    .btn-no:hover { 
+      border-color: var(--pink);
+      color: var(--pink);
+      transform: rotate(2deg);
+    }
+    .btn-no.shake {
+      animation: btnShake 0.3s steps(4) infinite;
+    }
+    @keyframes btnShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px) rotate(-2deg); }
+      75% { transform: translateX(4px) rotate(2deg); }
     }
 
     /* ═══════════════════════════════════════
-       SCREEN 2 — CHOICE
+       SCREEN 2 — CHOICE (UPDATED 5 BUTTONS)
     ═══════════════════════════════════════ */
-    .choice-title { font-size: 8px; color: var(--teal); text-align:center; line-height: 2; margin-bottom: 20px; }
+    .choice-title { 
+      font-size: 14px; 
+      color: var(--cyan); 
+      text-align: center; 
+      line-height: 2;
+      text-shadow: 3px 3px 0 var(--border);
+      margin-bottom: 20px;
+    }
 
     .choice-row { 
-      display: grid; grid-template-columns: repeat(2, 1fr); 
-      gap: 16px; margin: 0 auto; max-width: 280px; 
+      display: grid; 
+      grid-template-columns: repeat(3, 1fr); 
+      grid-template-areas: 
+        "gift flower flower"
+        "gallery gallery music"
+        "camera camera camera";
+      gap: 16px; 
+      margin: 0 auto; 
+      max-width: 520px; 
+      padding: 10px;
     }
 
     .choice-btn {
-      background: var(--surface); border: 2px solid var(--border);
-      color: var(--white); font-family: var(--font);
-      padding: 16px 8px; cursor: pointer; width: 100%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(37, 24, 71, 0.4);
+      border: 3px solid rgba(74, 20, 140, 0.6);
+      border-radius: 16px;
+      color: var(--white); 
+      font-family: var(--font);
+      padding: 24px 15px; 
+      cursor: pointer; 
       position: relative;
-      transition: border-color 0.2s, transform 0.25s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s;
-    }
-    .choice-btn::before { content:''; position:absolute; top:-2px; left:-2px; width:6px; height:6px; background:var(--bg); }
-    .choice-btn::after  { content:''; position:absolute; top:-2px; right:-2px; width:6px; height:6px; background:var(--bg); }
-    .choice-btn:hover { transform: translateY(-5px) scale(1.03); }
-    
-    .choice-icon { font-size: 32px; line-height: 1; margin-bottom: 12px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); transition: transform 0.2s cubic-bezier(.34,1.56,.64,1); }
-    .choice-btn:hover .choice-icon { transform: scale(1.15) rotate(4deg); }
-
-    .c-title { font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--white); margin-bottom: 6px; transition: color 0.2s; }
-    .c-desc { font-size: 5px; color: #888; text-transform: lowercase; line-height: 1.4; opacity: 0.8; text-align: center; }
-
-    .choice-btn.gift-ch:hover  { border-color: var(--pink);   box-shadow: 0 0 20px rgba(255,107,157,0.25); }
-    .choice-btn.gift-ch:hover .c-title { color: var(--pink); }
-    
-    .choice-btn.flower-ch:hover { border-color: var(--yellow); box-shadow: 0 0 20px rgba(255,229,122,0.22); }
-    .choice-btn.flower-ch:hover .c-title { color: var(--yellow); }
-    
-    .choice-btn.music-ch:hover { border-color: var(--teal);   box-shadow: 0 0 20px rgba(79,255,203,0.22); }
-    .choice-btn.music-ch:hover .c-title { color: var(--teal); }
-    
-    .choice-btn.camera-ch:hover { border-color: var(--purple); box-shadow: 0 0 20px rgba(192,132,252,0.22); }
-    .choice-btn.camera-ch:hover .c-title { color: var(--purple); }
-
-    .big-bouquet-wrap {
-      width: 140px; height: 140px; margin: 0 auto;
-      display: flex; justify-content: center; align-items: center;
-      animation: float 3s ease-in-out infinite;
-    }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-    
-    #s-flower.active .bloom {
-      animation: bloomAnim 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    .bloom { opacity: 0; transform: scale(0) rotate(-15deg); }
-    @keyframes bloomAnim {
-      0%   { transform: scale(0) rotate(-15deg); opacity: 0; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-    @keyframes flowerRain {
-      0%   { opacity: 0; transform: translate(0, -20px) rotate(0deg); }
-      10%  { opacity: 1; }
-      90%  { opacity: 1; }
-      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(5px);
     }
 
-    /* CAMERA VIEWFINDER */
-    .camera-body {
-      background: #151515; padding: 18px; width: min(480px, 96vw);
-      margin: 0 auto; position: relative; border-radius: 12px;
-      border: 1px solid #333; box-shadow: 0 10px 40px rgba(0,0,0,0.9), inset 0 2px 6px rgba(255,255,255,0.1);
+    .choice-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+      opacity: 0;
+      transition: 0.4s;
     }
-    .camera-screen {
-      background: #000; padding: 6px; border-radius: 6px;
-      border: 1px solid #000; box-shadow: inset 0 0 12px rgba(0,0,0,1);
-    }
-    .camera-viewfinder {
-      position: relative; aspect-ratio: 16/9; background: #222;
-      overflow: hidden; border-radius: 2px;
-    }
-    .viewfinder-img {
-      width: 100%; height: 100%; object-fit: cover; object-position: center 20%;
-      filter: contrast(1.05) brightness(1.05);
-    }
-    
-    .flash-overlay {
-      position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 20; pointer-events: none;
-    }
-    .flash-overlay.shutter {
-      animation: shutterFlash 0.3s ease-out;
-    }
-    @keyframes shutterFlash {
-      0% { opacity: 0; }
-      15% { opacity: 1; }
-      100% { opacity: 0; }
+
+    .gift-ch { grid-area: gift; }
+    .flower-ch { grid-area: flower; }
+    .gallery-ch { grid-area: gallery; }
+    .music-ch { grid-area: music; }
+    .camera-ch { grid-area: camera; }
+
+    .choice-btn:hover { 
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--cyan);
+      box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+      background: rgba(37, 24, 71, 0.8);
     }
     
-    .vf-overlay {
-      position: absolute; inset: 0; pointer-events: none; z-index: 10;
-      font-family: var(--font); color: rgba(255,255,255,0.9); font-size: 8px;
-      padding: 10px 14px; text-shadow: 1px 1px 0 rgba(0,0,0,1);
+    .choice-btn:hover::before { opacity: 1; }
+
+    .choice-btn:active {
+      transform: scale(0.95);
     }
-    .vf-top { display: flex; justify-content: space-between; align-items: flex-start; }
-    .vf-rec { display: flex; align-items: center; gap: 4px; color: #ff477e; }
-    .vf-rec::before { content:''; width:4px; height:4px; background:#ff477e; border-radius:50%; animation: blinkD 1.5s infinite; }
-    @keyframes blinkD { 50% { opacity: 0; } }
-    .vf-bot { position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: flex-end; }
-    
-    .vf-focus { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 60px; height: 40px; }
-    .vf-f-tl, .vf-f-tr, .vf-f-bl, .vf-f-br { position: absolute; width: 6px; height: 6px; border: 1px solid rgba(255,255,255,0.7); }
-    .vf-f-tl { top: 0; left: 0; border-right: none; border-bottom: none; }
-    .vf-f-tr { top: 0; right: 0; border-left: none; border-bottom: none; }
-    .vf-f-bl { bottom: 0; left: 0; border-right: none; border-top: none; }
-    .vf-f-br { bottom: 0; right: 0; border-left: none; border-top: none; }
-    .vf-focus::after { content:''; position:absolute; top:50%; left:50%; width:4px; height:4px; background:rgba(255,255,255,0.5); transform:translate(-50%,-50%); border-radius:50%; }
-    
-    .vf-scan { position:absolute; inset:0; pointer-events:none; z-index:11; background:repeating-linear-gradient(rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px); }
-    
-    .compliment-box {
-      margin-top: 16px; min-height: 40px;
-      display: flex; align-items: center; justify-content: center;
-      padding: 0 10px;
+
+    .choice-icon { 
+      font-size: 38px; 
+      margin-bottom: 15px; 
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+      transition: 0.4s;
     }
-    .compliment-text {
-      font-size: 8px; color: var(--purple); line-height: 1.8; text-align: center;
-      text-shadow: 0 0 10px rgba(192,132,252,0.4);
-      transition: opacity 0.4s ease, transform 0.4s ease;
+    
+    .choice-btn:hover .choice-icon { 
+      transform: scale(1.15) rotate(5deg);
     }
-    .compliment-text.fade-out { opacity: 0; transform: translateY(4px); }
+
+    .c-title { 
+      font-size: 10px; 
+      text-transform: uppercase;
+      color: var(--white);
+      margin-bottom: 8px;
+      text-shadow: 2px 2px 0 var(--border);
+    }
+    .c-desc { 
+      font-size: 8px; 
+      color: var(--dim);
+      text-align: center;
+      line-height: 1.5;
+    }
 
     /* ═══════════════════════════════════════
        SCREEN 3A — GIFT
     ═══════════════════════════════════════ */
+    .gift-container {
+      position: relative;
+      margin: 30px 0;
+    }
+    
     .gift-wrap {
-      cursor: pointer; width: 120px; height: 120px;
-      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; 
+      width: 160px; 
+      height: 160px;
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      position: relative;
     }
-    .gift-wrap:hover .gift { transform: translateY(-6px) scale(1.05); }
+    .gift-wrap:hover { animation: float 1s infinite; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
     .gift {
-      width: 96px; height: 96px; position: relative;
-      transition: transform 0.25s cubic-bezier(.34,1.56,.64,1);
+      width: 120px; 
+      height: 120px; 
+      position: relative;
+      filter: drop-shadow(8px 8px 0 rgba(0,0,0,0.5));
     }
+
     .gift-body {
-      position: absolute; bottom:0; left:12px;
-      width:72px; height:52px; background: var(--pink);
-      box-shadow: 4px 0 0 var(--border), 0 4px 0 var(--border),
-                  -4px 0 0 var(--border), inset -4px -4px 0 rgba(0,0,0,0.28);
+      position: absolute; 
+      bottom: 0; 
+      left: 20px;
+      width: 80px; 
+      height: 60px; 
+      background: var(--pink);
+      border: 4px solid var(--bg);
+      box-shadow: 
+        inset -6px -6px 0 rgba(0,0,0,0.3);
     }
     .gift-body::before {
-      content:''; position:absolute;
-      left:50%; transform:translateX(-50%);
-      width:12px; height:100%; background:var(--yellow);
+      content: ''; 
+      position: absolute;
+      left: 50%; 
+      transform: translateX(-50%);
+      width: 16px; 
+      height: 100%; 
+      background: var(--yellow);
+      border-left: 4px solid var(--bg);
+      border-right: 4px solid var(--bg);
     }
+    
     .gift-lid {
-      position:absolute; bottom:52px; left:8px;
-      width:80px; height:18px; background:#e05588;
-      box-shadow: 4px 0 0 var(--border), 0 -4px 0 var(--border), -4px 0 0 var(--border);
-      transition: transform 0.45s cubic-bezier(.34,1.56,.64,1), opacity 0.3s;
+      position: absolute; 
+      bottom: 60px; 
+      left: 12px;
+      width: 96px; 
+      height: 28px; 
+      background: var(--pink-2);
+      border: 4px solid var(--bg);
+      transition: all 0.3s steps(3);
       transform-origin: center bottom;
+      box-shadow: inset -4px 4px 0 rgba(0,0,0,0.2);
     }
     .gift-lid::before {
-      content:''; position:absolute;
-      top:50%; transform:translateY(-50%);
-      width:100%; height:10px; background:var(--yellow);
+      content: ''; 
+      position: absolute;
+      top: 50%; 
+      transform: translateY(-50%);
+      width: 100%; 
+      height: 12px; 
+      background: var(--yellow);
+      border-top: 4px solid var(--bg);
+      border-bottom: 4px solid var(--bg);
     }
+    
     .gift-bow {
-      position:absolute; bottom:66px; left:30px;
-      width:36px; height:22px; display:flex; gap:2px;
-      transition: transform 0.45s cubic-bezier(.34,1.56,.64,1), opacity 0.3s;
+      position: absolute; 
+      bottom: 86px; 
+      left: 36px;
+      width: 48px; 
+      height: 32px; 
+      display: flex; 
+      gap: 4px;
+      transition: all 0.3s steps(3);
       transform-origin: center bottom;
     }
-    .bow-l, .bow-r { width:16px; height:22px; background:var(--yellow); border-radius:50% 50% 0 0; }
+    .bow-l, .bow-r { 
+      width: 22px; 
+      height: 32px; 
+      background: var(--yellow);
+      border: 4px solid var(--bg);
+      border-radius: 50% 50% 0 0;
+    }
     .bow-r { transform: scaleX(-1); }
 
-    .gift-wrap.opened .gift-lid { transform: translateY(-28px) rotate(-18deg); opacity:0; }
-    .gift-wrap.opened .gift-bow { transform: translateY(-28px); opacity:0; }
-    .gift-wrap.opened .gift     { animation: giftShake 0.35s ease; }
-    @keyframes giftShake {
-      0%  {transform:rotate(0)}
-      20% {transform:rotate(-4deg) scale(1.07)}
-      55% {transform:rotate(3deg) scale(1.09)}
-      80% {transform:rotate(-2deg)}
-      100%{transform:rotate(0)}
+    .gift-wrap.opened .gift-lid { 
+      transform: translateY(-50px) rotate(-20deg); 
+      opacity: 0.8;
+    }
+    .gift-wrap.opened .gift-bow { 
+      transform: translateY(-60px) rotate(10deg); 
     }
 
     .click-hint {
-      font-size:6px; color:var(--teal); letter-spacing:2px;
-      animation: hintBob 1.6s ease-in-out infinite;
-      transition: opacity 0.4s;
+      font-size: 8px; 
+      color: var(--cyan);
+      letter-spacing: 2px;
+      animation: blink 1.5s steps(2) infinite;
     }
-    .click-hint.hidden { opacity:0; pointer-events:none; }
-    @keyframes hintBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
 
     .msg-card {
-      max-width: min(360px, 92vw); width:100%;
-      background: var(--surface); border: 2px solid var(--border);
-      padding: 20px 22px; position: relative;
-      opacity:0; transform: translateY(12px) scale(0.97);
-      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.34,1.56,.64,1);
-      pointer-events: none;
+      max-width: min(420px, 95vw);
+      background: var(--surface);
+      border: 4px solid var(--border);
+      padding: 24px;
+      position: relative;
+      opacity: 0; 
+      transform: translateY(20px);
+      transition: all 0.3s steps(3);
     }
-    .msg-card.visible { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
-    .msg-card::before { content:''; position:absolute; top:-2px; left:-2px; width:6px; height:6px; background:var(--bg); }
-    .msg-card::after  { content:''; position:absolute; top:-2px; right:-2px; width:6px; height:6px; background:var(--bg); }
+    .msg-card.visible { 
+      opacity: 1; 
+      transform: translateY(0);
+    }
 
-    .msg-from { font-size:6px; color:var(--pink); letter-spacing:2px; margin-bottom:14px; }
-    .msg-text  { font-size:8px; line-height:1.9; color:var(--white); }
+    .msg-from { 
+      font-size: 8px; 
+      color: var(--pink);
+      letter-spacing: 2px; 
+      margin-bottom: 16px;
+      text-shadow: 2px 2px 0 var(--border);
+    }
+    .msg-text { 
+      font-size: 10px; 
+      line-height: 2;
+      color: var(--white);
+    }
 
     .btn-next {
-      margin-top:18px; background:none;
-      border:2px solid var(--teal); color:var(--teal);
-      font-family:var(--font); font-size:7px; padding:8px 14px; cursor:pointer;
-      transition: background 0.18s, color 0.18s, transform 0.15s;
+      margin-top: 20px;
+      background: var(--cyan);
+      border: 4px solid var(--white);
+      color: var(--bg);
+      font-family: var(--font);
+      font-size: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--border);
+      transition: all 0.1s;
     }
-    .btn-next:hover { background:var(--teal); color:var(--bg); transform:scale(1.05); }
-    .btn-next:active { transform:scale(0.96); }
-
-    /* ═══════════════════════════════════════
-       SCREEN 3B — MUSIC PLAYER
-    ═══════════════════════════════════════ */
-    .player-wrap { width: min(360px, 92vw); }
-    .player-header { font-size:6px; color:var(--dim); letter-spacing:2px; margin-bottom:14px; }
-
-    .now-playing { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
-
-    .album-art {
-      width:56px; height:56px;
-      background:#0f0f1a; border:2px solid var(--border);
-      position:relative; flex-shrink:0; overflow:hidden;
-    }
-    .album-art::before {
-      content:''; position:absolute; inset:6px; border-radius:50%;
-      background: conic-gradient(
-        var(--pink) 0deg 60deg, var(--bg) 60deg 120deg,
-        var(--purple) 120deg 180deg, var(--bg) 180deg 240deg,
-        var(--teal) 240deg 300deg, var(--bg) 300deg 360deg
-      );
-      animation: spinDisc 4s linear infinite;
-    }
-    .album-art::after {
-      content:''; position:absolute; inset:18px;
-      border-radius:50%; background:var(--bg);
-    }
-    @keyframes spinDisc { to { transform: rotate(360deg); } }
-    .album-art.paused::before { animation-play-state: paused; }
-
-    .track-info { flex:1; min-width:0; }
-    .track-title  { font-size:7px; color:var(--white); line-height:1.7; margin-bottom:5px; }
-    .track-artist { font-size:6px; color:var(--pink); letter-spacing:1px; }
-
-    .eq-bars {
-      display:flex; align-items:flex-end;
-      gap:3px; height:18px; justify-content:center; margin-bottom:12px;
-    }
-    .eq-bar {
-      width:4px; background:var(--teal); opacity:0.7;
-      animation: eqA var(--spd) ease-in-out infinite alternate;
-    }
-    .eq-bars.paused .eq-bar { animation-play-state: paused; height: 3px; }
-    @keyframes eqA { from{height:3px} to{height:var(--h)} }
-
-    .progress-wrap {
-      height:6px; background:var(--border);
-      position:relative; margin-bottom:10px; cursor:pointer;
-    }
-    .progress-fill {
-      height:100%; background:var(--pink); width:0%;
-      transition: width 0.5s linear;
-      box-shadow: 0 0 6px rgba(255,107,157,0.5);
-    }
-    .time-row {
-      display:flex; justify-content:space-between;
-      font-size:6px; color:var(--dim); margin-bottom:16px;
-    }
-
-    .controls { display:flex; align-items:center; justify-content:center; gap:18px; }
-    .ctrl-btn {
-      background:none; border:none; color:var(--dim);
-      font-size:16px; cursor:pointer; padding:4px;
-      transition: color 0.2s, transform 0.15s; line-height:1;
-    }
-    .ctrl-btn:hover { color:var(--white); transform:scale(1.15); }
-    .ctrl-play {
-      width:44px; height:44px; border:2px solid var(--pink);
-      background:none; color:var(--pink); font-size:16px; cursor:pointer;
-      display:flex; align-items:center; justify-content:center;
-      box-shadow:0 0 12px rgba(255,107,157,0.25);
-      transition: background 0.2s, color 0.2s, transform 0.15s;
-    }
-    .ctrl-play:hover { background:var(--pink); color:var(--bg); transform:scale(1.07); }
-    .ctrl-play:active { transform:scale(0.93); }
-
-    .volume-row { display:flex; align-items:center; gap:10px; margin-top:14px; }
-    .volume-label { font-size:6px; color:var(--dim); }
-    .volume-slider {
-      -webkit-appearance:none; appearance:none;
-      flex:1; height:4px; background:var(--border); outline:none; cursor:pointer;
-    }
-    .volume-slider::-webkit-slider-thumb {
-      -webkit-appearance:none; width:10px; height:10px; background:var(--teal); cursor:pointer;
+    .btn-next:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--border);
     }
 
     .back-link {
-      margin-top:14px; font-size:6px; color:var(--dim);
-      text-align:center; line-height:2.2; letter-spacing:1px;
+      margin-top: 24px;
+      font-size: 8px;
+      color: var(--dim);
+      text-align: center;
+      line-height: 2;
     }
     .back-btn {
-      background:none; border:none; font-family:var(--font);
-      font-size:6px; color:var(--teal); cursor:pointer; letter-spacing:1px;
+      background: var(--surface);
+      border: 4px solid var(--border);
+      font-family: var(--font);
+      font-size: 8px;
+      color: var(--cyan);
+      cursor: pointer;
+      padding: 8px 12px;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
     }
-    .back-btn:hover { text-decoration:underline; }
-
-
+    .back-btn:hover {
+      background: var(--border);
+      color: var(--white);
+    }
 
     /* ═══════════════════════════════════════
-       RESPONSIVE
+       SCREEN 3B — BIG FLOWER BOUQUET
     ═══════════════════════════════════════ */
-    @media (max-width: 480px) {
-      .gift { width:80px; height:80px; }
-      .gift-body { width:60px; height:44px; left:10px; }
-      .gift-lid  { width:68px; bottom:44px; left:6px; }
-      .gift-bow  { bottom:58px; left:22px; }
-      .msg-text  { font-size:7px; }
-      .choice-btn { padding:14px 6px; }
-      .confirm-q  { font-size:8px; }
+    .bouquet-container {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .big-bouquet-wrap {
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      animation: bounce 2s infinite;
+      filter: drop-shadow(10px 10px 0 rgba(0,0,0,0.5));
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .pixel-flower {
+      opacity: 0;
+      transform: scale(0);
+      transform-origin: center bottom;
+    }
+    
+    #s-flower.active .pixel-flower {
+      animation: popIn 0.5s steps(3) forwards;
+    }
+    
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ═══════════════════════════════════════
+       SCREEN 3C — CAMERA
+    ═══════════════════════════════════════ */
+    .camera-body {
+      background: #1a1a2e;
+      padding: 15px;
+      width: min(580px, 98vw);
+      border: 8px solid #333;
+      border-radius: 40px;
+      box-shadow: 
+        0 10px 30px rgba(0,0,0,0.8),
+        inset 0 0 20px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    
+    .camera-body::before {
+      content: '▣ PIXEL CAM 3000';
+      position: absolute;
+      top: -30px;
+      left: 0;
+      color: var(--cyan);
+      font-size: 10px;
+      text-shadow: 2px 2px 0 var(--border);
+    }
+    
+    .camera-screen {
+      background: #000;
+      padding: 10px;
+      border-radius: 25px;
+      border: 2px solid #444;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .camera-viewfinder {
+      position: relative;
+      aspect-ratio: 16/9;
+      background: #000;
+      overflow: hidden;
+      border-radius: 15px;
+      border: 2px solid #222;
+      image-rendering: auto;
+    }
+    
+    .viewfinder-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.2) brightness(1.1) saturate(0.8);
+      image-rendering: pixelated;
+    }
+    
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .flash-overlay.shutter {
+      animation: flash 0.3s steps(2);
+    }
+    @keyframes flash {
+      0% { opacity: 0; }
+      50% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    
+    .vf-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      font-size: 10px;
+      color: var(--green);
+      padding: 12px;
+      text-shadow: 2px 2px 0 #000;
+      font-family: var(--font);
+    }
+    
+    .vf-rec {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,0,0,0.6);
+      padding: 4px 8px;
+      border: 2px solid var(--green);
+    }
+    .vf-rec::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: red;
+      animation: blink 1s steps(2) infinite;
+    }
+
+    .compliment-box {
+      margin-top: 20px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .compliment-text {
+      font-size: 10px;
+      color: var(--yellow);
+      line-height: 2;
+      text-align: center;
+      text-shadow: 3px 3px 0 var(--border);
+      border: 4px solid var(--border);
+      background: var(--surface);
+      padding: 12px 24px;
+      transition: all 0.3s steps(2);
+    }
+    .compliment-text.fade-out {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+
+    /* ═══════════════════════════════════════
+       SCREEN 3D — MUSIC
+    ═══════════════════════════════════════ */
+    .player-wrap {
+      width: min(420px, 98vw);
+      image-rendering: pixelated;
+    }
+    
+    .player-header {
+      font-size: 10px;
+      color: var(--cyan);
+      margin-bottom: 16px;
+      text-shadow: 2px 2px 0 var(--border);
+    }
+
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      border: 4px solid var(--border);
+      padding: 16px;
+      background: var(--surface);
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+    }
+
+    .album-art {
+      width: 64px;
+      height: 64px;
+      background: var(--surface);
+      border: 4px solid var(--pink);
+      position: relative;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+      overflow: hidden;
+    }
+    
+    .album-art::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 4px solid var(--cyan);
+      animation: spin 4s linear infinite;
+    }
+    
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .album-art.paused::before { animation-play-state: paused; }
+
+    .track-info { flex: 1; }
+    .track-title {
+      font-size: 12px;
+      color: var(--white);
+      margin-bottom: 8px;
+      text-shadow: 2px 2px 0 var(--border);
+    }
+    .track-artist {
+      font-size: 10px;
+      color: var(--pink);
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 40px;
+      justify-content: center;
+      margin-bottom: 16px;
+      border: 4px solid var(--border);
+      padding: 8px;
+      background: var(--surface);
+    }
+    
+    .eq-bar {
+      width: 12px;
+      background: linear-gradient(180deg, var(--pink) 0%, var(--cyan) 100%);
+      border: 2px solid var(--white);
+      animation: eq var(--spd) steps(3) infinite alternate;
+      image-rendering: pixelated;
+    }
+    
+    .eq-bars.paused .eq-bar {
+      animation-play-state: paused;
+      height: 4px !important;
+    }
+    
+    @keyframes eq {
+      from { height: 4px; }
+      to { height: var(--h); }
+    }
+
+    .progress-wrap {
+      height: 20px;
+      background: var(--bg);
+      border: 4px solid var(--border);
+      position: relative;
+      margin-bottom: 12px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink) 0%, var(--cyan) 100%);
+      width: 0%;
+      border-right: 4px solid var(--white);
+      transition: width 0.5s steps(5);
+      box-shadow: inset 0 0 10px rgba(255,255,255,0.3);
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--cyan);
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 0 var(--border);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    
+    .ctrl-btn {
+      width: 48px;
+      height: 48px;
+      background: var(--surface);
+      border: 4px solid var(--dim);
+      color: var(--white);
+      font-family: var(--font);
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+      transition: all 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .ctrl-btn:hover {
+      border-color: var(--cyan);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+    }
+    
+    .ctrl-play {
+      width: 64px;
+      height: 64px;
+      background: var(--pink);
+      border: 4px solid var(--white);
+      color: var(--bg);
+      font-size: 20px;
+      font-family: var(--font);
+      cursor: pointer;
+      box-shadow: 6px 6px 0 var(--border);
+      transition: all 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .ctrl-play:hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 10px 10px 0 var(--border);
+    }
+    
+    .ctrl-play:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+      border: 4px solid var(--border);
+      padding: 12px;
+      background: var(--surface);
+    }
+    
+    .volume-label {
+      font-size: 10px;
+      color: var(--cyan);
+    }
+    
+    .volume-slider {
+      -webkit-appearance: none;
+      flex: 1;
+      height: 12px;
+      background: var(--bg);
+      border: 2px solid var(--dim);
+      outline: none;
+    }
+    
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      background: var(--pink);
+      border: 4px solid var(--white);
+      cursor: pointer;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+    }
+
+    /* ═══════════════════════════════════════
+       SCREEN GALLERY — FILM ROLL (BARU!)
+    ═══════════════════════════════════════ */
+    .gallery-wrapper {
+      width: 100%;
+      max-width: 380px;
+      height: 480px;
+      background: linear-gradient(180deg, #1a1a2e 0%, #0f0f23 100%);
+      border: 6px solid #333;
+      border-radius: 20px;
+      box-shadow: 
+        0 0 0 4px #1a1a1a,
+        0 0 40px rgba(255,0,255,0.2),
+        inset 0 0 60px rgba(0,0,0,0.8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    
+    .gallery-header {
+      background: linear-gradient(180deg, #251847 0%, #1a0b2e 100%);
+      padding: 15px;
+      text-align: center;
+      border-bottom: 4px solid var(--border);
+      z-index: 10;
+    }
+    
+    .gallery-title {
+      font-size: 12px;
+      color: var(--yellow);
+      text-shadow: 2px 2px 0 #ff6600;
+      margin-bottom: 4px;
+    }
+    
+    .gallery-sub {
+      font-size: 8px;
+      color: var(--dim);
+      animation: blink 2s infinite;
+    }
+
+    .film-container {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      background: #050505;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+    }
+    
+    .film-strip {
+      position: absolute;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 20px 0;
+      animation: rollDown 20s linear infinite;
+      will-change: transform;
+    }
+    
+    .film-strip.paused {
+      animation-play-state: paused;
+    }
+    
+    @keyframes rollDown {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+
+    .film-frame {
+      position: relative;
+      width: 280px;
+      margin: 15px 0;
+      background: #111;
+      border-left: 20px solid #222;
+      border-right: 20px solid #222;
+      padding: 10px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.9);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transform-origin: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    
+    .film-frame:hover {
+      transform: scale(1.08) rotate(-2deg);
+      z-index: 100;
+      border-color: var(--pink);
+      box-shadow: 0 0 30px rgba(255,0,255,0.6);
+    }
+    
+    .film-frame.active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 40px rgba(0,255,255,0.8);
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(0,255,255,0.4); }
+      50% { box-shadow: 0 0 40px rgba(0,255,255,1); }
+    }
+
+    .sprocket-holes {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 8px 0;
+    }
+    .sprocket-left { left: -22px; }
+    .sprocket-right { right: -22px; }
+    
+    .hole {
+      width: 12px;
+      height: 10px;
+      background: #000;
+      border-radius: 2px;
+      box-shadow: inset 1px 1px 3px rgba(255,255,255,0.3);
+      border: 1px solid #444;
+    }
+
+    .film-photo {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border: 3px solid #333;
+      border-radius: 10px;
+      filter: sepia(0.2) contrast(1.1) brightness(0.9);
+      transition: all 0.3s;
+      display: block;
+    }
+    
+    .film-frame:hover .film-photo {
+      filter: sepia(0) contrast(1.2) brightness(1.1) saturate(1.2);
+      border-color: var(--pink);
+    }
+
+    .photo-date {
+      margin-top: 8px;
+      font-size: 8px;
+      color: var(--yellow);
+      text-align: center;
+      background: rgba(0,0,0,0.7);
+      padding: 4px;
+      border-top: 2px solid #333;
+    }
+
+    .gallery-controls {
+      background: var(--surface);
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 4px solid var(--border);
+      gap: 10px;
+      z-index: 10;
+    }
+    
+    .gallery-btn {
+      background: var(--pink);
+      border: 3px solid var(--white);
+      color: var(--bg);
+      font-family: var(--font);
+      font-size: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--border);
+      transition: all 0.1s;
+      white-space: nowrap;
+    }
+    
+    .gallery-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--border);
+      background: var(--cyan);
+    }
+    
+    .gallery-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .gallery-indicator {
+      font-size: 10px;
+      color: var(--yellow);
+      text-shadow: 2px 2px 0 var(--border);
+      min-width: 60px;
+      text-align: center;
+    }
+
+    /* Photo Modal */
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 2, 33, 0.98);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.4s steps(5);
+    }
+    
+    .photo-modal.active {
+      display: flex;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .modal-content {
+      position: relative;
+      max-width: 90%;
+      max-height: 85vh;
+      transform: scale(0.8);
+      animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    
+    @keyframes zoomIn {
+      to { transform: scale(1); }
+    }
+    
+    .modal-photo {
+      max-width: 100%;
+      max-height: 70vh;
+      border: 8px solid var(--white);
+      border-radius: 20px;
+      box-shadow: 
+        0 0 0 4px var(--border),
+        0 0 60px rgba(255,0,255,0.6),
+        0 20px 40px rgba(0,0,0,0.8);
+    }
+    
+    .modal-caption {
+      margin-top: 20px;
+      text-align: center;
+      max-width: 600px;
+    }
+    
+    .modal-text {
+      font-size: 12px;
+      color: var(--white);
+      line-height: 1.8;
+      text-shadow: 3px 3px 0 var(--border);
+      margin-bottom: 10px;
+    }
+    
+    .modal-counter {
+      font-size: 10px;
+      color: var(--cyan);
+    }
+    
+    .close-modal {
+      position: absolute;
+      top: -50px;
+      right: 0;
+      background: var(--pink);
+      border: 3px solid var(--white);
+      color: white;
+      font-family: var(--font);
+      font-size: 10px;
+      padding: 10px 15px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--border);
+      transition: all 0.2s;
+    }
+    
+    .close-modal:hover {
+      transform: scale(1.1);
+      background: var(--cyan);
+    }
+
+    .modal-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--surface);
+      border: 4px solid var(--border);
+      color: var(--white);
+      font-family: var(--font);
+      font-size: 20px;
+      width: 50px;
+      height: 50px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-nav:hover {
+      background: var(--pink);
+      border-color: var(--white);
+    }
+    
+    .modal-prev { left: -70px; }
+    .modal-next { right: -70px; }
+    
+    @media (max-width: 600px) {
+      .choice-row { 
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas: 
+          "gift music"
+          "flower flower"
+          "gallery gallery"
+          "camera camera";
+        max-width: 320px;
+      }
+      .choice-btn { padding: 16px 10px; }
+      .choice-icon { font-size: 32px; }
+      .modal-prev { left: 10px; top: 40%; }
+      .modal-next { right: 10px; top: 40%; }
+      .gallery-wrapper { height: 400px; max-width: 320px; }
+      .film-frame { width: 240px; }
     }
   </style>
 </head>
 <body>
 
-<canvas id="stars-canvas"></canvas>
 <div class="grid-bg"></div>
+<div class="stars-bg" id="starsBg"></div>
 <div class="particles-layer" id="particles"></div>
-  <audio id="localAudio" src="Bruno Mars - Risk It All [Official Music Video].mp3"></audio>
+
+<audio id="localAudio" src="Bruno Mars - Risk It All [Official Music Video].mp3"></audio>
+
+<!-- Photo Modal -->
+<div class="photo-modal" id="photoModal">
+  <div class="modal-content">
+    <button class="close-modal" onclick="closePhoto()">X TUTUP</button>
+    <button class="modal-nav modal-prev" onclick="changePhoto(-1)"><</button>
+    <img class="modal-photo" id="modalPhoto" src="" alt="memory">
+    <button class="modal-nav modal-next" onclick="changePhoto(1)">></button>
+    <div class="modal-caption">
+      <div class="modal-text" id="modalText">ini fotbar kita yang lucu banget!</div>
+      <div class="modal-counter" id="modalCounter">1 / 8</div>
+    </div>
+  </div>
+</div>
 
 <!-- ══════════════════════
      SCREEN 1 — CONFIRM
 ══════════════════════ -->
 <div class="screen active" id="s-confirm">
-  <div class="label-dim label-blink">[ ada sesuatu buat kamu ]</div>
+  <div class="label-dim">[ SELAMAT DATANG ]</div>
   <div class="px-card">
-    <div class="c-br"></div><div class="c-bl"></div>
-    <div class="confirm-q">mau buka <span>kado</span> ga? ♥</div>
+    <div class="c-tr"></div><div class="c-bl"></div><div class="c-br"></div>
+    <div class="confirm-q">halo! mau liat <span>kejutan kecil</span> dari aku gak?</div>
   </div>
   <div class="btn-row">
-    <button class="btn-yes" id="btn-yes">iya mau!</button>
-    <button class="btn-no"  id="btn-no">ga mau</button>
+    <button class="btn-yes" id="btn-yes">MAU BANGET >></button>
+    <button class="btn-no" id="btn-no">NANTI DULU</button>
   </div>
 </div>
 
 <!-- ══════════════════════
-     SCREEN 2 — CHOICE
+     SCREEN 2 — CHOICE (5 TOMBOL)
 ══════════════════════ -->
 <div class="screen" id="s-choice">
-  <div class="label-dim">// pilih dulu</div>
-  <div class="choice-title">mau ngapain dulu?</div>
+  <div class="label-dim">// pilih yang mana nih~</div>
+  <div class="choice-title">MAU LIHAT YANG MANA?</div>
   <div class="choice-row">
     <button class="choice-btn gift-ch" id="btn-gift">
-      <div class="c-br"></div><div class="c-bl"></div>
       <span class="choice-icon">🎁</span>
       <span class="c-title">buka kado</span>
-      <span class="c-desc">ada pesen buat km</span>
+      <span class="c-desc">isi hati</span>
     </button>
     <button class="choice-btn flower-ch" id="btn-flower">
-      <div class="c-br"></div><div class="c-bl"></div>
       <span class="choice-icon">💐</span>
-      <span class="c-title">liat bunga</span>
-      <span class="c-desc">tanaman yg ga layu</span>
+      <span class="c-title">buket bunga</span>
+      <span class="c-desc">selalu mekar buatmu</span>
+    </button>
+    <button class="choice-btn gallery-ch" id="btn-gallery">
+      <span class="choice-icon">🎞️</span>
+      <span class="c-title">galeri fotbar</span>
+      <span class="c-desc">kenangan bareng</span>
     </button>
     <button class="choice-btn music-ch" id="btn-music">
-      <div class="c-br"></div><div class="c-bl"></div>
       <span class="choice-icon">🎵</span>
-      <span class="c-title">denger musik</span>
-      <span class="c-desc">lagu santai nyaman</span>
+      <span class="c-title">lagu kita</span>
+      <span class="c-desc">dengerin yuk!</span>
     </button>
     <button class="choice-btn camera-ch" id="btn-camera">
-      <div class="c-br"></div><div class="c-bl"></div>
       <span class="choice-icon">📸</span>
-      <span class="c-title">liat foto</span>
-      <span class="c-desc">potret karya seni</span>
+      <span class="c-title">foto kamu</span>
+      <span class="c-desc">paling cantik!</span>
     </button>
   </div>
 </div>
@@ -548,179 +1314,272 @@
      SCREEN 3A — GIFT
 ══════════════════════ -->
 <div class="screen" id="s-gift">
-  <div class="label-dim label-blink">[ press to open ]</div>
-  <div class="gift-wrap" id="giftWrap">
-    <div class="gift">
-      <div class="gift-bow"><div class="bow-l"></div><div class="bow-r"></div></div>
-      <div class="gift-lid"></div>
-      <div class="gift-body"></div>
+  <div class="label-dim">[ KLIK KADONYA YA ]</div>
+  <div class="gift-container">
+    <div class="gift-wrap" id="giftWrap">
+      <div class="gift">
+        <div class="gift-bow">
+          <div class="bow-l"></div>
+          <div class="bow-r"></div>
+        </div>
+        <div class="gift-lid"></div>
+        <div class="gift-body"></div>
+      </div>
     </div>
   </div>
-  <div class="click-hint" id="clickHint">▼ klik aja ▼</div>
+  <div class="click-hint" id="clickHint">>>> KLIK <<<</div>
   <div class="msg-card" id="msgCard">
-    <div class="c-br"></div><div class="c-bl"></div>
-    <div class="msg-from">// pesan buat kamu</div>
+    <div class="c-tr"></div><div class="c-bl"></div><div class="c-br"></div>
+    <div class="msg-from">// sedikit catatan manis...</div>
     <div class="msg-text" id="msgText"></div>
-    <button class="btn-next" id="btnNext">pesan lain →</button>
+    <button class="btn-next" id="btnNext">NEXT >></button>
   </div>
-  <div class="back-link" id="giftBackWrap" style="opacity:0; transition: opacity 0.5s; pointer-events: none; margin-top:20px;">
-    kalau mau balik — <button class="back-btn" id="btnBackGift">← pilih lagi</button>
+  <div class="back-link" id="giftBackWrap" style="opacity:0; pointer-events: none;">
+    [ RETURN ] <button class="back-btn" id="btnBackGift"><< BACK</button>
   </div>
 </div>
 
 <!-- ══════════════════════
-     SCREEN 3C — FLOWER
+     SCREEN 3B — BIG FLOWER BOUQUET
 ══════════════════════ -->
 <div class="screen" id="s-flower">
-  <div class="label-dim label-blink">// for you</div>
-  <div class="px-card" style="text-align:center; padding:30px 20px;">
-    <div class="c-br"></div><div class="c-bl"></div>
-    <div class="big-bouquet-wrap">
-      <svg viewBox="0 0 24 24" width="140" height="140" style="shape-rendering:crispEdges; overflow:visible;">
-        <!-- Leaves Background -->
-        <path d="M 6 10 h 12 v 4 h -12 z M 8 7 h 8 v 3 h -8 z M 5 11 h 1 v 3 h -1 z M 18 11 h 1 v 3 h -1 z" fill="#1b8b6e" />
-        <path d="M 7 9 h 2 v 2 h -2 z M 14 8 h 2 v 2 h -2 z" fill="#2a9d8f" /> 
+  <div class="label-dim">// meracik bunga indah untukmu...</div>
+  <div class="px-card" style="padding: 30px;">
+    <div class="c-tr"></div><div class="c-bl"></div><div class="c-br"></div>
+    <div class="bouquet-container">
+      <svg class="big-bouquet-wrap" viewBox="0 0 32 32" shape-rendering="crispEdges">
+        <!-- Bouquet Wrapping Paper (V-Shape/Lancip) -->
+        <path d="M 4 18 L 16 32 L 28 18 Z" fill="#4a148c"/> <!-- Outer Layer -->
+        <path d="M 6 18 L 16 30 L 26 18 Z" fill="#7c4dff"/> <!-- Main Layer -->
         
-        <!-- Buds (Static, visible before bloom) -->
-        <g fill="#2a9d8f">
-          <rect x="11" y="8" width="2" height="2" />
-          <rect x="7" y="10" width="1" height="1" />
-          <rect x="16" y="9" width="1" height="1" />
-          <rect x="12" y="4" width="1" height="1" />
-          <rect x="5" y="13" width="2" height="2" />
-          <rect x="17" y="12" width="2" height="2" />
+        <!-- Ribbon Knot (Top) -->
+        <path d="M 13 20 h 6 v 2 h -6 z" fill="#ffeb3b"/>
+        
+        <!-- Bottom Simpul (Knot at the tip) -->
+        <rect x="15" y="29" width="2" height="2" fill="#ffeb3b"/>
+        <path d="M 14 31 l 1 1 h 2 l 1 -1 z" fill="#ffc107"/> <!-- Tail -->
+        
+        <g class="pixel-flower" style="animation-delay: 0.1s;">
+          <rect x="13" y="8" width="6" height="2" fill="#ff0066"/>
+          <rect x="11" y="10" width="10" height="2" fill="#ff1493"/>
+          <rect x="13" y="12" width="6" height="2" fill="#ff0066"/>
+          <rect x="11" y="14" width="2" height="2" fill="#ff1493"/>
+          <rect x="19" y="14" width="2" height="2" fill="#ff1493"/>
+          <rect x="13" y="16" width="6" height="2" fill="#c51162"/>
+          <rect x="14" y="11" width="4" height="4" fill="#ffeb3b"/>
+          <rect x="15" y="12" width="2" height="2" fill="#ff9800"/>
         </g>
-    
-        <!-- Cone Background -->
-        <path d="M 4 12 h 16 v 3 h -1 v 2 h -2 v 2 h -2 v 2 h -2 v 2 h -2 v -2 h -2 v -2 h -2 v -2 h -2 v -2 h -1 z" fill="#e8e8f0" />
-        <!-- Cone Main -->
-        <path d="M 5 13 h 14 v 2 h -1 v 2 h -2 v 2 h -2 v 2 h -4 v -2 h -2 v -2 h -2 v -2 h -1 z" fill="#ffca8a" />
-        <!-- Cone Shadow -->
-        <path d="M 19 13 v 2 h -1 v 2 h -2 v 2 h -2 v 2 h -4 v 2 h 3 v -2 h 2 v -2 h 2 v -2 h 1 v -2 h 1 z" fill="#000" opacity="0.15" />
-    
-        <!-- Blooming Flowers -->
-        <g class="bloom" style="transform-box: fill-box; transform-origin: center; animation-delay: 0.6s;">
-          <path d="M 10 5 h 4 v 2 h 2 v 4 h -2 v 2 h -4 v -2 h -2 v -4 h 2 z" fill="#ff6b9d" />
-          <rect x="11" y="8" width="2" height="2" fill="#ffe57a" />
+        
+        <g class="pixel-flower" style="animation-delay: 0.3s;">
+          <rect x="4" y="12" width="4" height="2" fill="#e91e63"/>
+          <rect x="3" y="14" width="6" height="2" fill="#f06292"/>
+          <rect x="4" y="16" width="4" height="2" fill="#c2185b"/>
+          <rect x="5" y="14" width="2" height="2" fill="#ffeb3b"/>
         </g>
-    
-        <g class="bloom" style="transform-box: fill-box; transform-origin: center; animation-delay: 0.1s;">
-          <path d="M 6 8 h 3 v 1 h 1 v 3 h -1 v 1 h -3 v -1 h -1 v -3 h 1 z" fill="#c084fc" />
-          <rect x="7" y="10" width="1" height="1" fill="#ffe57a" />
+        
+        <g class="pixel-flower" style="animation-delay: 0.5s;">
+          <rect x="24" y="10" width="4" height="2" fill="#9c27b0"/>
+          <rect x="23" y="12" width="6" height="2" fill="#ba68c8"/>
+          <rect x="24" y="14" width="4" height="2" fill="#7b1fa2"/>
+          <rect x="25" y="12" width="2" height="2" fill="#ffeb3b"/>
         </g>
-    
-        <g class="bloom" style="transform-box: fill-box; transform-origin: center; animation-delay: 0.3s;">
-          <path d="M 15 7 h 3 v 1 h 1 v 3 h -1 v 1 h -3 v -1 h -1 v -3 h 1 z" fill="#4fffcb" />
-          <rect x="16" y="9" width="1" height="1" fill="#ffe57a" />
+        
+        <g class="pixel-flower" style="animation-delay: 0.7s;">
+          <rect x="14" y="4" width="4" height="2" fill="#00bcd4"/>
+          <rect x="13" y="6" width="6" height="2" fill="#4dd0e1"/>
+          <rect x="15" y="5" width="2" height="2" fill="#ffeb3b"/>
         </g>
-    
-        <g class="bloom" style="transform-box: fill-box; transform-origin: center; animation-delay: 0.8s;">
-          <path d="M 11 2 h 3 v 1 h 1 v 3 h -1 v 1 h -3 v -1 h -1 v -3 h 1 z" fill="#ff477e" />
-          <rect x="12" y="4" width="1" height="1" fill="#ffe57a" />
+        
+        <g class="pixel-flower" style="animation-delay: 0.2s;">
+          <rect x="8" y="16" width="3" height="2" fill="#ff5722"/>
+          <rect x="9" y="15" width="1" height="4" fill="#ff8a65"/>
+          <rect x="9" y="16" width="1" height="2" fill="#ffeb3b"/>
         </g>
-    
-        <g class="bloom" style="transform-box: fill-box; transform-origin: center; animation-delay: 0.4s;">
-          <path d="M 5 12 h 2 v 1 h 1 v 2 h -1 v 1 h -2 v -1 h -1 v -2 h 1 z" fill="#ffa6c9" />
-          <rect x="6" y="14" width="1" height="1" fill="#ffe57a" />
+        
+        <g class="pixel-flower" style="animation-delay: 0.4s;">
+          <rect x="21" y="15" width="3" height="2" fill="#4caf50"/>
+          <rect x="22" y="14" width="1" height="4" fill="#81c784"/>
+          <rect x="22" y="15" width="1" height="2" fill="#ffeb3b"/>
         </g>
-    
-        <g class="bloom" style="transform-box: fill-box; transform-origin: center; animation-delay: 0.2s;">
-          <path d="M 17 11 h 2 v 1 h 1 v 2 h -1 v 1 h -2 v -1 h -1 v -2 h 1 z" fill="#ffe57a" />
-          <rect x="18" y="13" width="1" height="1" fill="#ff6b9d" />
+        
+        <g class="pixel-flower" style="animation-delay: 0.6s;">
+          <rect x="10" y="18" width="2" height="2" fill="#e1f5fe"/>
+          <rect x="20" y="17" width="2" height="2" fill="#e1f5fe"/>
+          <rect x="16" y="19" width="2" height="2" fill="#e1f5fe"/>
+          <rect x="7" y="20" width="2" height="2" fill="#e1f5fe"/>
+          <rect x="23" y="19" width="2" height="2" fill="#e1f5fe"/>
         </g>
+        
+        <g fill="#2e7d32">
+          <rect x="5" y="18" width="4" height="2"/>
+          <rect x="4" y="19" width="2" height="2"/>
+          <rect x="23" y="17" width="4" height="2"/>
+          <rect x="27" y="16" width="2" height="2"/>
+          <rect x="12" y="20" width="3" height="2"/>
+          <rect x="17" y="20" width="3" height="2"/>
+        </g>
+        
+        <!-- Additional Flowers -->
+        <g class="pixel-flower" style="animation-delay: 0.8s;">
+          <rect x="18" y="6" width="3" height="2" fill="#ff69b4"/>
+          <rect x="19" y="5" width="1" height="4" fill="#ffb6c1"/>
+          <rect x="19" y="6" width="1" height="2" fill="#ffeb3b"/>
+        </g>
+        
+        <g class="pixel-flower" style="animation-delay: 0.9s;">
+          <rect x="9" y="8" width="3" height="2" fill="#9370db"/>
+          <rect x="10" y="7" width="1" height="4" fill="#e6e6fa"/>
+          <rect x="10" y="8" width="1" height="2" fill="#ffeb3b"/>
+        </g>
+
+        <g class="pixel-flower" style="animation-delay: 1.0s;">
+          <rect x="15" y="14" width="2" height="2" fill="#ffd700"/>
+          <rect x="15.5" y="14.5" width="1" height="1" fill="#ffffff"/>
+        </g>
+
+        <g class="pixel-flower" style="animation-delay: 1.1s;">
+          <rect x="22" y="7" width="2" height="2" fill="#ff4500"/>
+          <rect x="22.5" y="7.5" width="1" height="1" fill="#ffff00"/>
+        </g>
+
+        <!-- More Fillers -->
+        <g class="pixel-flower" style="animation-delay: 1.2s;">
+          <rect x="6" y="15" width="1" height="1" fill="#ffffff"/>
+          <rect x="25" y="16" width="1" height="1" fill="#ffffff"/>
+          <rect x="12" y="5" width="2" height="1" fill="#e1f5fe"/>
+          <rect x="21" y="4" width="1" height="2" fill="#e1f5fe"/>
+          <rect x="27" y="12" width="1" height="1" fill="#ffffff"/>
+          <rect x="3" y="18" width="2" height="1" fill="#ffffff"/>
+        </g>
+        
+        <g fill="#228b22"> <!-- More Leaves -->
+          <rect x="10" y="10" width="2" height="1"/>
+          <rect x="20" y="9" width="2" height="1"/>
+          <rect x="15" y="18" width="2" height="1"/>
+          <rect x="7" y="12" width="1" height="2"/>
+        </g>
+
       </svg>
     </div>
-    <div style="font-size:8px; line-height:2; color:var(--pink); margin-top:20px;">— bunga buat kamu —</div>
+    <div style="font-size:12px; line-height:2; color:var(--pink); margin-top:20px; text-shadow: 2px 2px 0 var(--border);">
+      [ BUNGA SPESIAL BUAT KAMU ]
+    </div>
   </div>
   <div class="back-link">
-    kalau mau balik — <button class="back-btn" id="btnBackFlower">← pilih lagi</button>
+    [ RETURN ] <button class="back-btn" id="btnBackFlower"><< BACK</button>
   </div>
 </div>
 
 <!-- ══════════════════════
-     SCREEN 3D — CAMERA
+     SCREEN 3C — CAMERA
 ══════════════════════ -->
 <div class="screen" id="s-camera">
-  <div class="label-dim label-blink">// dslr mode</div>
+  <div class="label-dim">// memotret keindahanmu...</div>
   
   <div class="camera-body">
     <div class="camera-screen">
-      <div class="camera-viewfinder">
+      <div class="camera-viewfinder" id="cameraViewfinder" style="cursor: pointer;">
         <div class="flash-overlay" id="flashOverlay"></div>
         <img id="filmImg" class="viewfinder-img" src="SnapInsta.to_629817734_17945204916101402_3545651887662491977_n.jpg" />
         
-        <div class="vf-scan"></div>
         <div class="vf-overlay">
-          <div class="vf-top">
-            <div class="vf-rec">REC</div>
-            <div>[BAT] 99%</div>
-          </div>
-          <div class="vf-focus">
-            <div class="vf-f-tl"></div><div class="vf-f-tr"></div>
-            <div class="vf-f-bl"></div><div class="vf-f-br"></div>
-          </div>
-          <div class="vf-bot">
-            <div>F1.8</div>
-            <div>ISO100</div>
-            <div>1/1000</div>
-          </div>
+          <div class="vf-rec">LIVE</div>
+          <div style="position: absolute; bottom: 10px; right: 10px;">AUTO Focus</div>
+          <div style="position: absolute; bottom: 10px; left: 10px;">PRT: 100%</div>
+          <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); border: 2px solid var(--green); width: 40px; height: 40px; opacity: 0.5;"></div>
         </div>
       </div>
     </div>
   </div>
   <div class="compliment-box">
-    <div class="compliment-text" id="complimentText">apapun angle-nya, tetep paling cantik</div>
+    <div class="compliment-text" id="complimentText">kamu cantik banget hari ini!</div>
   </div>
-  <div class="back-link" style="margin-top: 10px;">
-    kalau mau balik — <button class="back-btn" id="btnBackCamera">← pilih lagi</button>
+  <div class="back-link" style="margin-top: 15px;">
+    [ RETURN ] <button class="back-btn" id="btnBackCamera"><< BACK</button>
   </div>
 </div>
 
 <!-- ══════════════════════
-     SCREEN 3B — MUSIC
+     SCREEN 3D — MUSIC
 ══════════════════════ -->
 <div class="screen" id="s-music">
-  <div class="label-dim">// now playing</div>
+  <div class="label-dim">>> mendengarkan lagu bersama <<</div>
   <div class="player-wrap">
     <div class="px-card">
-      <div class="c-br"></div><div class="c-bl"></div>
-      <div class="player-header">♪ — specially for you —</div>
+      <div class="c-tr"></div><div class="c-bl"></div><div class="c-br"></div>
+      <div class="player-header">♪ lagu spesial buat kamu ♪</div>
       <div class="now-playing">
         <div class="album-art paused" id="albumArt"></div>
         <div class="track-info">
-          <div class="track-title">Risk It All</div>
-          <div class="track-artist">Bruno Mars</div>
+          <div class="track-title">RISK IT ALL</div>
+          <div class="track-artist">BRUNO MARS</div>
         </div>
       </div>
       <div class="eq-bars paused" id="eqBars">
-        <div class="eq-bar" style="--h:12px;--spd:.40s"></div>
-        <div class="eq-bar" style="--h:18px;--spd:.55s"></div>
-        <div class="eq-bar" style="--h:10px;--spd:.35s"></div>
-        <div class="eq-bar" style="--h:16px;--spd:.60s"></div>
-        <div class="eq-bar" style="--h:8px; --spd:.45s"></div>
-        <div class="eq-bar" style="--h:14px;--spd:.50s"></div>
-        <div class="eq-bar" style="--h:18px;--spd:.38s"></div>
+        <div class="eq-bar" style="--h:24px;--spd:.40s"></div>
+        <div class="eq-bar" style="--h:36px;--spd:.55s"></div>
+        <div class="eq-bar" style="--h:20px;--spd:.35s"></div>
+        <div class="eq-bar" style="--h:32px;--spd:.60s"></div>
+        <div class="eq-bar" style="--h:16px; --spd:.45s"></div>
+        <div class="eq-bar" style="--h:28px;--spd:.50s"></div>
+        <div class="eq-bar" style="--h:36px;--spd:.38s"></div>
       </div>
       <div class="progress-wrap" id="progressWrap">
         <div class="progress-fill" id="progressFill"></div>
       </div>
       <div class="time-row">
         <span id="timeElapsed">0:00</span>
-        <span id="timeDur">—:——</span>
+        <span id="timeDur">--:--</span>
       </div>
       <div class="controls">
-        <button class="ctrl-btn" id="btnRew">⏮</button>
-        <button class="ctrl-play" id="btnPlay">▶</button>
-        <button class="ctrl-btn" id="btnFwd">⏭</button>
+        <button class="ctrl-btn" id="btnRew">|<<</button>
+        <button class="ctrl-play" id="btnPlay">></button>
+        <button class="ctrl-btn" id="btnFwd">>>|</button>
       </div>
       <div class="volume-row">
-        <span class="volume-label">vol</span>
+        <span class="volume-label">VOL</span>
         <input type="range" class="volume-slider" id="volSlider" min="0" max="100" value="70">
       </div>
     </div>
     <div class="back-link">
-      kalau mau balik — <button class="back-btn" id="btnBack">← pilih lagi</button>
+      [ RETURN ] <button class="back-btn" id="btnBack"><< BACK</button>
     </div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     SCREEN GALLERY — FILM ROLL (BARU!)
+══════════════════════ -->
+<div class="screen" id="s-gallery">
+  <div class="label-dim">[ MEMORIES TOGETHER ]</div>
+  
+  <div style="font-size: 9px; color: var(--white); line-height: 1.8; text-align: center; background: rgba(255,255,255,0.05); padding: 12px; border-left: 4px solid var(--pink); margin: 10px 0; max-width: 380px;">
+    geser ke bawah ya buat liat koleksi foto kita! <br>
+    klik fotonya buat gedein, pencet tombolnya buat ganti-ganti ✨
+  </div>
+
+  <div class="gallery-wrapper" id="galleryWrapper">
+    <div class="gallery-header">
+      <div class="gallery-title">📸 FOTBAR KITA 📸</div>
+      <div class="gallery-sub">✨ roll filmnya lagi jalan nih ✨</div>
+    </div>
+    
+    <div class="film-container" id="filmContainer">
+      <div class="film-strip" id="filmStrip">
+        <!-- Photos injected by JS -->
+      </div>
+    </div>
+    
+    <div class="gallery-controls">
+      <button class="gallery-btn" onclick="prevGalleryPhoto()"><< SEBELUM</button>
+      <span class="gallery-indicator" id="galleryIndicator">1 / 8</span>
+      <button class="gallery-btn" onclick="nextGalleryPhoto()">LANJUT >></button>
+    </div>
+  </div>
+
+  <div class="back-link">
+    udah puas liatnya? 
+    <button class="back-btn" onclick="goTo('s-choice')"><< balik yuk</button>
   </div>
 </div>
 
@@ -729,60 +1588,41 @@
    STARFIELD
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 (function(){
-  const cv = document.getElementById('stars-canvas');
-  const cx = cv.getContext('2d');
-  let stars = [];
-  function resize(){ cv.width=innerWidth; cv.height=innerHeight; }
-  function init(){
-    stars = Array.from({length:90}, ()=>({
-      x: Math.random()*cv.width,
-      y: Math.random()*cv.height,
-      r: Math.random()<.2?2:1,
-      spd: .1+Math.random()*.3,
-      b: .3+Math.random()*.7,
-      f: Math.random()*Math.PI*2,
-    }));
+  const starsBg = document.getElementById('starsBg');
+  if(!starsBg) return;
+  for(let i = 0; i < 60; i++) {
+    const star = document.createElement('div');
+    star.className = 'pixel-star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = Math.random() * 3 + 's';
+    starsBg.appendChild(star);
   }
-  function frame(){
-    cx.clearRect(0,0,cv.width,cv.height);
-    stars.forEach(s=>{
-      s.f+=.025;
-      cx.fillStyle=`rgba(210,210,255,${s.b*(.7+.3*Math.sin(s.f))})`;
-      cx.fillRect(Math.round(s.x),Math.round(s.y),s.r,s.r);
-      s.y+=s.spd;
-      if(s.y>cv.height){s.y=0;s.x=Math.random()*cv.width;}
-    });
-    requestAnimationFrame(frame);
-  }
-  resize(); init();
-  window.addEventListener('resize',()=>{resize();init();});
-  requestAnimationFrame(frame);
 })();
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    PARTICLES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 const pLayer = document.getElementById('particles');
-const SH=['♥','★','·','+','✦'];
-const CL=['#ff6b9d','#4fffcb','#ffe57a','#c084fc','#e8e8f0'];
+const SH = ['★', '♥', '♦', '■', '▲'];
+const CL = ['#ff00ff', '#00ffff', '#ffff00', '#ff1493', '#00ff00'];
 
-function burst(cx,cy,n=22){
-  for(let i=0;i<n;i++){
-    const el=document.createElement('span');
-    el.className='px-particle';
-    el.textContent=SH[Math.random()*SH.length|0];
-    el.style.color=CL[Math.random()*CL.length|0];
-    el.style.fontSize=(Math.random()*10+8)+'px';
-    el.style.left=cx+'px'; el.style.top=cy+'px';
-    const ang=(Math.PI*2/n)*i+(Math.random()-.5)*.9;
-    const d=80+Math.random()*120;
-    el.style.setProperty('--dx',Math.cos(ang)*d+'px');
-    el.style.setProperty('--dy',Math.sin(ang)*d-60+'px');
-    el.style.setProperty('--dur',(.6+Math.random()*.7)+'s');
-    el.style.setProperty('--rot',(Math.random()*360-180)+'deg');
-    el.style.animationDelay=(Math.random()*.15)+'s';
+function burst(cx, cy, n=30) {
+  for(let i=0; i<n; i++) {
+    const el = document.createElement('span');
+    el.className = 'px-particle';
+    el.textContent = SH[Math.floor(Math.random()*SH.length)];
+    el.style.color = CL[Math.floor(Math.random()*CL.length)];
+    el.style.fontSize = (Math.random()*12+8)+'px';
+    el.style.left = cx+'px';
+    el.style.top = cy+'px';
+    const ang = (Math.PI*2/n)*i + (Math.random()-.5);
+    const d = 100 + Math.random()*150;
+    el.style.setProperty('--dx', Math.cos(ang)*d+'px');
+    el.style.setProperty('--dy', Math.sin(ang)*d-50+'px');
+    el.style.setProperty('--dur', (0.5+Math.random()*0.5)+'s');
     pLayer.appendChild(el);
-    el.addEventListener('animationend',()=>el.remove());
+    setTimeout(() => el.remove(), 1000);
   }
 }
 
@@ -792,33 +1632,48 @@ function burst(cx,cy,n=22){
 let AC;
 function getAC(){ return AC||(AC=new(window.AudioContext||window.webkitAudioContext)()); }
 
-function sfxClick(){
-  try{
-    const a=getAC(),o=a.createOscillator(),g=a.createGain();
-    o.connect(g);g.connect(a.destination);
-    o.type='square';
-    o.frequency.setValueAtTime(880,a.currentTime);
-    o.frequency.exponentialRampToValueAtTime(220,a.currentTime+.08);
-    g.gain.setValueAtTime(.07,a.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.12);
-    o.start();o.stop(a.currentTime+.13);
-  }catch(e){}
+function sfxCoin() {
+  try {
+    const a = getAC();
+    const o = a.createOscillator(), g = a.createGain();
+    o.connect(g); g.connect(a.destination);
+    o.type = 'square';
+    o.frequency.setValueAtTime(987, a.currentTime);
+    o.frequency.setValueAtTime(1318, a.currentTime + 0.08);
+    g.gain.setValueAtTime(0.1, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, a.currentTime + 0.1);
+    o.start(); o.stop(a.currentTime + 0.1);
+  } catch(e){}
 }
 
-function sfxChime(){
-  try{
-    const a=getAC();
-    [523,659,784,1046].forEach((f,i)=>{
-      const o=a.createOscillator(),g=a.createGain();
-      o.connect(g);g.connect(a.destination);
-      o.type='square';
-      const t=a.currentTime+i*.12;
-      o.frequency.setValueAtTime(f,t);
-      g.gain.setValueAtTime(.05,t);
-      g.gain.exponentialRampToValueAtTime(.001,t+.3);
-      o.start(t);o.stop(t+.31);
+function sfxPowerUp() {
+  try {
+    const a = getAC();
+    [523, 659, 783, 1046, 1318].forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.connect(g); g.connect(a.destination);
+      o.type = 'square';
+      const t = a.currentTime + i * 0.05;
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.1, t);
+      g.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+      o.start(t); o.stop(t + 0.11);
     });
-  }catch(e){}
+  } catch(e){}
+}
+
+function sfxShutter() {
+  try {
+    const a = getAC();
+    const o = a.createOscillator(), g = a.createGain();
+    o.connect(g); g.connect(a.destination);
+    o.type = 'square';
+    o.frequency.setValueAtTime(800, a.currentTime);
+    o.frequency.exponentialRampToValueAtTime(100, a.currentTime + 0.1);
+    g.gain.setValueAtTime(0.1, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, a.currentTime + 0.1);
+    o.start(); o.stop(a.currentTime + 0.1);
+  } catch(e){}
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -827,130 +1682,134 @@ function sfxChime(){
 let cur = document.getElementById('s-confirm');
 
 function goTo(id){
-  const next=document.getElementById(id);
-  if(next===cur) return;
+  const next = document.getElementById(id);
+  if(next === cur) return;
   cur.classList.remove('active');
-  cur.classList.add('exit');
-  const old=cur;
-  setTimeout(()=>old.classList.remove('exit'),350);
-  setTimeout(()=>next.classList.add('active'),300);
-  cur=next;
+  setTimeout(() => {
+    cur.style.display = 'none';
+    next.style.display = 'flex';
+    setTimeout(() => next.classList.add('active'), 50);
+    
+    // Trigger specific screen actions
+    if(id === 's-gallery') initGallery();
+    if(id === 's-flower') startFlowerRain();
+    if(id === 's-camera') startCameraRoll();
+  }, 300);
+  cur = next;
 }
 
+// Init screens
+document.querySelectorAll('.screen').forEach(s => {
+  if(!s.classList.contains('active')) s.style.display = 'none';
+});
+
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   SCREEN 1 — YES / NO
+   SCREEN 1 — YES/NO
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 const btnYes = document.getElementById('btn-yes');
-const btnNo  = document.getElementById('btn-no');
+const btnNo = document.getElementById('btn-no');
 
-const YES_SIZES = [
-  {fs:'8px',  pad:'10px 22px', glow:14},
-  {fs:'10px', pad:'12px 26px', glow:22},
-  {fs:'13px', pad:'14px 32px', glow:30},
-  {fs:'16px', pad:'16px 38px', glow:40},
-  {fs:'20px', pad:'18px 46px', glow:52},
+const YES_GROW = [
+  {s: 1, t: 'MAU BANGET >>'},
+  {s: 1.1, t: 'MAU DONG! >>'},
+  {s: 1.3, t: 'KLIK DI SINI!'},
+  {s: 1.5, t: 'AYO DONG...'},
+  {s: 1.8, t: 'PLEASE? >.<'}
 ];
-const NO_LABELS = ['ga mau','beneran ga?','yakin nih?','ya udah deh...','(hilang)'];
-
 let noCount = 0;
 
-btnNo.addEventListener('click', ()=>{
-  sfxClick();
-  if(noCount>=4) return;
-  noCount++;
-  const s=YES_SIZES[noCount];
-  btnYes.style.fontSize  = s.fs;
-  btnYes.style.padding   = s.pad;
-  btnYes.style.boxShadow = `0 0 ${s.glow}px rgba(255,107,157,${.35+noCount*.1})`;
-  btnNo.textContent = NO_LABELS[noCount];
-  // shake YES to draw attention
-  btnYes.style.animation='none';
-  void btnYes.offsetHeight;
-  btnYes.style.animation='yesShake .32s ease';
-  if(noCount>=4){
-    btnNo.style.opacity='0';
-    btnNo.style.pointerEvents='none';
-  }
+btnNo.addEventListener('click', () => {
+  sfxCoin();
+  noCount = Math.min(noCount + 1, YES_GROW.length - 1);
+  const g = YES_GROW[noCount];
+  btnYes.style.setProperty('--s', g.s);
+  btnYes.style.transform = `scale(${g.s})`;
+  btnYes.textContent = g.t;
+  btnNo.classList.add('shake');
+  btnNo.textContent = ['NANTI DULU', 'SERIUS?', 'YAKIN?', 'TERAKHIR NIH', '...'][noCount];
+  const dx = (Math.random() - 0.5) * 40;
+  const dy = (Math.random() - 0.5) * 20;
+  btnNo.style.transform = `translate(${dx}px, ${dy}px) rotate(${(Math.random()-0.5)*10}deg)`;
+  setTimeout(() => btnNo.classList.remove('shake'), 300);
 });
 
-btnYes.addEventListener('click', ()=>{
-  sfxChime();
-  
-  // Play the background music automatically
+btnYes.addEventListener('click', () => {
+  sfxPowerUp();
   const bgm = document.getElementById('localAudio');
-  if (bgm && bgm.paused) {
-    bgm.play().catch(e => console.log('Autoplay prevented by browser: ', e));
-  }
-  
-  const r=btnYes.getBoundingClientRect();
-  burst(r.left+r.width/2, r.top+r.height/2, 20);
-  setTimeout(()=>goTo('s-choice'), 260);
+  if(bgm && bgm.paused) bgm.play().catch(e => {});
+  const r = btnYes.getBoundingClientRect();
+  burst(r.left+r.width/2, r.top+r.height/2, 40);
+  setTimeout(() => goTo('s-choice'), 300);
 });
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   SCREEN 2 — CHOICE
+   SCREEN 2 — CHOICE (5 buttons)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-document.getElementById('btn-gift').addEventListener('click', ()=>{
-  sfxClick();
-  const r=document.getElementById('btn-gift').getBoundingClientRect();
-  burst(r.left+r.width/2, r.top+r.height/2, 14);
-  setTimeout(()=>goTo('s-gift'), 200);
+document.getElementById('btn-gift').addEventListener('click', () => {
+  sfxCoin();
+  burst(window.innerWidth/2, window.innerHeight/2, 20);
+  setTimeout(() => goTo('s-gift'), 200);
 });
 
-document.getElementById('btn-music').addEventListener('click', ()=>{
-  sfxClick();
-  const r=document.getElementById('btn-music').getBoundingClientRect();
-  burst(r.left+r.width/2, r.top+r.height/2, 14);
-  setTimeout(()=>{ goTo('s-music'); }, 200);
+document.getElementById('btn-flower').addEventListener('click', () => {
+  sfxCoin();
+  burst(window.innerWidth/2, window.innerHeight/2, 30);
+  setTimeout(() => goTo('s-flower'), 200);
+});
+
+document.getElementById('btn-music').addEventListener('click', () => {
+  sfxCoin();
+  burst(window.innerWidth/2, window.innerHeight/2, 20);
+  setTimeout(() => goTo('s-music'), 200);
+});
+
+document.getElementById('btn-camera').addEventListener('click', () => {
+  sfxCoin();
+  burst(window.innerWidth/2, window.innerHeight/2, 20);
+  setTimeout(() => goTo('s-camera'), 200);
+});
+
+document.getElementById('btn-gallery').addEventListener('click', () => {
+  sfxCoin();
+  burst(window.innerWidth/2, window.innerHeight/2, 30);
+  setTimeout(() => goTo('s-gallery'), 200);
 });
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   FLOWER RAIN LOGIC
+   FLOWER RAIN
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 let rainInterval = null;
 function startFlowerRain() {
-  if (rainInterval) return;
+  if(rainInterval) return;
+  const flowers = ['🌸', '💮', '🌺', '🌷', '💐'];
   rainInterval = setInterval(() => {
-    if (cur.id !== 's-flower') {
+    if(cur.id !== 's-flower') {
       clearInterval(rainInterval);
       rainInterval = null;
       return;
     }
     const el = document.createElement('span');
     el.className = 'px-particle';
-    const flowers = ['🌸','✿','❀','💮'];
-    el.textContent = flowers[Math.random() * flowers.length | 0];
-    el.style.color = Math.random() > 0.4 ? 'var(--pink)' : 'var(--white)';
-    el.style.fontSize = (10 + Math.random() * 14) + 'px';
-    el.style.left = (Math.random() * window.innerWidth) + 'px';
-    el.style.top = '0px';
-    el.style.setProperty('--dx', (Math.random() * 100 - 50) + 'px');
-    el.style.setProperty('--dy', (window.innerHeight + 50) + 'px');
-    el.style.setProperty('--dur', (2.5 + Math.random() * 2.5) + 's');
-    el.style.setProperty('--rot', (Math.random() * 360) + 'deg');
-    el.style.animation = `flowerRain var(--dur) linear forwards`;
+    el.textContent = flowers[Math.floor(Math.random()*flowers.length)];
+    el.style.fontSize = (20+Math.random()*20)+'px';
+    el.style.left = Math.random()*window.innerWidth+'px';
+    el.style.top = '-30px';
+    el.style.setProperty('--dx', (Math.random()*100-50)+'px');
+    el.style.setProperty('--dy', (window.innerHeight+50)+'px');
+    el.style.setProperty('--dur', (3+Math.random()*2)+'s');
+    el.style.animation = `particleFly var(--dur) steps(5) forwards`;
     pLayer.appendChild(el);
     el.addEventListener('animationend', () => el.remove());
-  }, 100);
+  }, 200);
 }
 
-document.getElementById('btn-flower').addEventListener('click', ()=>{
-  sfxClick();
-  const r=document.getElementById('btn-flower').getBoundingClientRect();
-  burst(r.left+r.width/2, r.top+r.height/2, 16);
-  setTimeout(()=>{ 
-    goTo('s-flower');
-    startFlowerRain();
-  }, 200);
-});
-
-document.getElementById('btnBackFlower').addEventListener('click',()=>{
-  sfxClick();
+document.getElementById('btnBackFlower').addEventListener('click', () => {
+  sfxCoin();
   goTo('s-choice');
 });
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   CAMERA ROLL LOGIC
+   CAMERA ROLL
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 const photos = [
   "SnapInsta.to_629817734_17945204916101402_3545651887662491977_n.jpg",
@@ -972,179 +1831,170 @@ const photos = [
 ];
 
 const compliments = [
-  "apapun angle-nya, tetep paling cantik",
-  "cantiknya kebangetan sih ampun",
-  "kalo kamu senyum, dunia ikut cerah",
-  "karya seni Tuhan paling indah",
-  "ini orang apa bidadari nyasar?",
-  "ngeliat kamu tuh bikin tenang",
-  "lucunya ga ketulungan, masyaAllah",
-  "tiap liat foto ini, otomatis senyum",
-  "jangan sering-sering senyum, bahaya buat jantung",
-  "kamu tuh definisi cantik yang ga ngebosenin",
-  "gimana ya caranya bisa secantik ini?",
-  "vibesnya positif banget, suka deh",
-  "senyumnya manis banget kaya gula",
-  "aura cantiknya bener-bener beda",
-  "nggak ngerti lagi, cantik banget!",
-  "pas liat ini langsung bilang wow"
+  "kamu cantik banget hari ini!",
+  "senyum kamu manis banget",
+  "gemes banget sih!",
+  "liat deh, anggun banget ya",
+  "bidadari dari mana nih?",
+  "fotonya keren, yang difoto cantik",
+  "nambah lagi koleksi foto tercantik",
+  "gak bosen-bosen liatnya",
+  "aura kamu positif banget",
+  "selalu suka sama gaya kamu",
+  "kamu emang paling juara!",
+  "manisnya gak abis-abis",
+  "pesona kamu luar biasa",
+  "cantiknya natural banget",
+  "selalu bikin terpana",
+  "pokoknya kamu yang terbaik!"
 ];
 
 let camIdx = 0;
 let camInterval = null;
 
-function sfxShutter(){
-  try{
-    const a=getAC();
-    const o=a.createOscillator(),g=a.createGain();
-    o.connect(g);g.connect(a.destination);
-    o.type='square'; o.frequency.setValueAtTime(400,a.currentTime);
-    o.frequency.exponentialRampToValueAtTime(50,a.currentTime+.05);
-    g.gain.setValueAtTime(.1,a.currentTime);
-    g.gain.linearRampToValueAtTime(.001,a.currentTime+.05);
-    o.start(a.currentTime);o.stop(a.currentTime+.05);
-    
-    const o2=a.createOscillator(),g2=a.createGain();
-    o2.connect(g2);g2.connect(a.destination);
-    o2.type='square'; o2.frequency.setValueAtTime(600,a.currentTime+.1);
-    o2.frequency.exponentialRampToValueAtTime(100,a.currentTime+.15);
-    g2.gain.setValueAtTime(.1,a.currentTime+.1);
-    g2.gain.linearRampToValueAtTime(.001,a.currentTime+.15);
-    o2.start(a.currentTime+.1);o2.stop(a.currentTime+.15);
-  }catch(e){}
-}
-
-function updateCameraSlide() {
+function updateCamera() {
   const flash = document.getElementById('flashOverlay');
   const img = document.getElementById('filmImg');
   const txt = document.getElementById('complimentText');
   
   flash.classList.remove('shutter');
-  void flash.offsetWidth; 
+  void flash.offsetWidth;
   flash.classList.add('shutter');
   sfxShutter();
-
-  txt.classList.add('fade-out');
   
+  txt.classList.add('fade-out');
   setTimeout(() => {
     camIdx = (camIdx + 1) % photos.length;
     img.src = photos[camIdx];
-    
-    setTimeout(() => {
-      txt.textContent = compliments[camIdx];
-      txt.classList.remove('fade-out');
-    }, 200);
-  }, 50);
+    txt.textContent = compliments[camIdx];
+    txt.classList.remove('fade-out');
+  }, 150);
 }
 
 function startCameraRoll() {
-  if (camInterval) return;
+  if(camInterval) return;
   camInterval = setInterval(() => {
-    if (cur.id !== 's-camera') {
+    if(cur.id !== 's-camera') {
       clearInterval(camInterval);
       camInterval = null;
       return;
     }
-    updateCameraSlide();
-  }, 2800);
+    updateCamera();
+  }, 3000);
 }
 
-document.getElementById('btn-camera').addEventListener('click', ()=>{
-  sfxClick();
-  const r=document.getElementById('btn-camera').getBoundingClientRect();
-  burst(r.left+r.width/2, r.top+r.height/2, 16);
-  setTimeout(()=>{ 
-    goTo('s-camera');
+document.getElementById('cameraViewfinder').addEventListener('click', () => {
+  if(camInterval) {
+    clearInterval(camInterval);
+    camInterval = null;
     startCameraRoll();
-  }, 200);
+  }
+  updateCamera();
 });
 
-document.getElementById('btnBackCamera').addEventListener('click',()=>{
-  sfxClick();
+document.getElementById('btnBackCamera').addEventListener('click', () => {
+  sfxCoin();
   goTo('s-choice');
 });
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   SCREEN 3A — GIFT
+   GIFT MESSAGES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 const MSGS = [
-  "ga spesial sih,\ncuma kepikiran kamu aja.",
-  "kalau lagi capek banget,\nistirahat dulu ya.\ndunia bisa nunggu.",
-  "makasih udah ngelakuin\nbanyak hal kecil yang\nkamu kira ga ada yang notice.",
-  "kamu udah cukup.\nbeneran.",
-  "semoga harimu tadi\nlebih ringan dari yang kemarin.",
-  "ga usah buru-buru.\nkamu on track\nmenurut versimu sendiri.",
-  "kalau susah tidur,\ncoba inget hal kecil\nyang bikin senyum hari ini.",
-  "yep, aku kepikiran kamu.\nbukan karena ada apa-apa.\ncuma emang gitu.",
-  "kalau lagi ngebaca ini\nsetelah hari yang berat—\nwell done, kamu survive.",
-  "minum air dulu.\nbeneran.",
-  "kamu boleh ga baik-baik aja.\nitu normal juga.",
-  "entah kenapa rasanya\nkamu butuh denger ini hari ini.",
+  "GA SPESIAL SIH...\nCUMAN KEPIKIRAN KAMU AJA.",
+  "KALAU LAGI CAPEK...\nISTIRAHAT DULU YA.\nDUNIA BISA NUNGGU.",
+  "MAKASIH UDAH NGELAKUIN\nHAL-HAL KECIL YANG\nKAMU KIRA GA ADA YANG NOTICE.",
+  "KAMU UDAH CUKUP.\nBENERAN.\nGA USAH JADI ORANG LAIN.",
+  "SEMoga HARIMU TADI\nLEBIH RINGAN DARI\nYANG KEMARIN.",
+  "GA USAH BURU-BURU...\nKAMU ON TRACK\nMENURUT VERSIMU SENDIRI.",
+  "KALAU SUSAH TIDUR,\nCOBA INGET HAL KECIL\nYANG BIKIN SENYUM.",
+  "YEP, AKU KEPIKIRAN KAMU.\nBUKAN KARENA ADA APA-APA.\nCUMAN EMAng GITU.",
+  "KALAU LAGI NGEBACA INI\nSETELAH HARI YANG BERAT—\nWELL DONE, KAMU SURVIVE!",
+  "MINUM AIR DULU.\nBENERAN.\nJANGAN LUPA JAGA KESEHATAN.",
+  "KAMU BOLEH GA BAIK-BAIK AJA.\nITU NORMAL JUGA.",
+  "ENTAH KENAPA RASANYA\nKAMU BUTUH DENGAR INI\nHARI INI."
 ];
 
 let usedSet = new Set();
-function randMsg(){
-  if(usedSet.size>=MSGS.length) usedSet.clear();
+function randMsg() {
+  if(usedSet.size >= MSGS.length) usedSet.clear();
   let i; do{i=Math.random()*MSGS.length|0;}while(usedSet.has(i));
-  usedSet.add(i); return MSGS[i];
+  usedSet.add(i);
+  return MSGS[i];
 }
 
-const giftWrap  = document.getElementById('giftWrap');
+const giftWrap = document.getElementById('giftWrap');
 const clickHint = document.getElementById('clickHint');
-const msgCard   = document.getElementById('msgCard');
-const msgText   = document.getElementById('msgText');
-const btnNext   = document.getElementById('btnNext');
+const msgCard = document.getElementById('msgCard');
+const msgText = document.getElementById('msgText');
+const btnNext = document.getElementById('btnNext');
 let giftOpen = false;
 
-function showMsg(){
-  msgText.innerHTML=randMsg().replace(/\n/g,'<br>');
+function showMsg() {
+  msgText.innerHTML = randMsg().replace(/\n/g, '<br>');
   msgCard.classList.add('visible');
 }
 
-giftWrap.addEventListener('click',()=>{
+giftWrap.addEventListener('click', () => {
   if(giftOpen) return;
-  giftOpen=true;
-  sfxChime();
+  giftOpen = true;
+  sfxPowerUp();
   giftWrap.classList.add('opened');
   clickHint.classList.add('hidden');
-  const r=giftWrap.getBoundingClientRect();
-  burst(r.left+r.width/2, r.top+r.height/2);
+  
+  const r = giftWrap.getBoundingClientRect();
+  burst(r.left+r.width/2, r.top+r.height/2, 50);
+  
   setTimeout(() => {
     showMsg();
     document.getElementById('giftBackWrap').style.opacity = '1';
     document.getElementById('giftBackWrap').style.pointerEvents = 'auto';
-  }, 320);
+  }, 500);
 });
 
-btnNext.addEventListener('click',(e)=>{
+btnNext.addEventListener('click', (e) => {
   e.stopPropagation();
-  sfxClick();
+  sfxCoin();
   msgCard.classList.remove('visible');
-  const r=giftWrap.getBoundingClientRect();
-  burst(r.left+r.width/2, r.top+r.height/2, 16);
-  setTimeout(showMsg, 360);
+  setTimeout(showMsg, 300);
 });
 
-document.getElementById('btnBackGift').addEventListener('click',()=>{
-  sfxClick();
+document.getElementById('btnBackGift').addEventListener('click', () => {
+  sfxCoin();
   goTo('s-choice');
 });
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   SCREEN 3B — MUSIC / AUDIO PLAYER
+   MUSIC PLAYER
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const playlist = [
+  { file: "Bruno Mars - Risk It All [Official Music Video].mp3", title: "RISK IT ALL", artist: "BRUNO MARS" },
+  { file: "Mitski - My Love Mine All Mine.mp3", title: "MY LOVE MINE ALL MINE", artist: "MITSKI" },
+  { file: "SZA - Open Arms (Official Audio) ft. Travis Scott.mp3", title: "OPEN ARMS", artist: "SZA ft. TRAVIS SCOTT" },
+  { file: "Tems - Me & U (Official Video).mp3", title: "ME & U", artist: "TEMS" }
+];
+let currentSongIdx = 0;
 let playing = false, progTimer = null;
 
-const audio      = document.getElementById('localAudio');
-const albumArt   = document.getElementById('albumArt');
-const eqBars     = document.getElementById('eqBars');
-const btnPlay    = document.getElementById('btnPlay');
-const btnRew     = document.getElementById('btnRew');
-const btnFwd     = document.getElementById('btnFwd');
-const progFill   = document.getElementById('progressFill');
-const timeEl     = document.getElementById('timeElapsed');
-const timeDur    = document.getElementById('timeDur');
-const volSlider  = document.getElementById('volSlider');
+const audio = document.getElementById('localAudio');
+const albumArt = document.getElementById('albumArt');
+const eqBars = document.getElementById('eqBars');
+const btnPlay = document.getElementById('btnPlay');
+const btnRew = document.getElementById('btnRew');
+const btnFwd = document.getElementById('btnFwd');
+const progFill = document.getElementById('progressFill');
+const timeEl = document.getElementById('timeElapsed');
+const timeDur = document.getElementById('timeDur');
+const volSlider = document.getElementById('volSlider');
+
+function loadSong(idx) {
+  const song = playlist[idx];
+  audio.src = song.file;
+  document.querySelector('.track-title').textContent = song.title;
+  document.querySelector('.track-artist').textContent = song.artist;
+  audio.load();
+  if(playing) audio.play();
+}
 
 function fmt(s){ s=Math.floor(s||0); return Math.floor(s/60)+':'+(s%60+'').padStart(2,'0'); }
 
@@ -1152,59 +2002,200 @@ function updProg(){
   if(!audio.duration) return;
   const c=audio.currentTime||0, d=audio.duration||0;
   progFill.style.width = d?(c/d*100)+'%':'0%';
-  timeEl.textContent   = fmt(c);
-  timeDur.textContent  = fmt(d);
+  timeEl.textContent = fmt(c);
+  timeDur.textContent = fmt(d);
 }
 
 function setUI(pl){
   playing=pl;
-  btnPlay.textContent=pl?'⏸':'▶';
+  btnPlay.textContent = pl?'||':'>';
   albumArt.classList.toggle('paused',!pl);
   eqBars.classList.toggle('paused',!pl);
   clearInterval(progTimer);
   if(pl) progTimer=setInterval(updProg,500);
 }
 
-// Initial audio setup
-audio.volume = volSlider.value / 100;
-audio.addEventListener('loadedmetadata', () => {
-  timeDur.textContent = fmt(audio.duration);
-});
-audio.addEventListener('play', () => setUI(true));
-audio.addEventListener('pause', () => setUI(false));
-audio.addEventListener('ended', () => setUI(false));
-
-btnPlay.addEventListener('click',()=>{
-  sfxClick();
-  playing ? audio.pause() : audio.play();
+audio.volume = volSlider.value/100;
+audio.addEventListener('loadedmetadata', ()=>timeDur.textContent=fmt(audio.duration));
+audio.addEventListener('play', ()=>setUI(true));
+audio.addEventListener('pause', ()=>setUI(false));
+audio.addEventListener('ended', ()=>{
+  nextSong();
 });
 
-btnRew.addEventListener('click',()=>{
-  sfxClick();
-  audio.currentTime = Math.max(0, audio.currentTime - 10);
-  updProg();
+function nextSong() {
+  currentSongIdx = (currentSongIdx + 1) % playlist.length;
+  loadSong(currentSongIdx);
+}
+
+function prevSong() {
+  currentSongIdx = (currentSongIdx - 1 + playlist.length) % playlist.length;
+  loadSong(currentSongIdx);
+}
+
+btnPlay.addEventListener('click', ()=>{
+  sfxCoin();
+  playing?audio.pause():audio.play();
 });
 
-btnFwd.addEventListener('click',()=>{
-  sfxClick();
-  audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10);
-  updProg();
+btnRew.addEventListener('click', ()=>{ 
+  sfxCoin(); 
+  if(audio.currentTime > 3) {
+    audio.currentTime = 0;
+  } else {
+    prevSong();
+  }
 });
 
-volSlider.addEventListener('input',()=>{
-  audio.volume = volSlider.value / 100;
+btnFwd.addEventListener('click', ()=>{ 
+  sfxCoin(); 
+  nextSong();
 });
+
+volSlider.addEventListener('input', ()=>audio.volume=volSlider.value/100);
 
 document.getElementById('progressWrap').addEventListener('click',(e)=>{
   if(!audio.duration) return;
   const r=e.currentTarget.getBoundingClientRect();
-  audio.currentTime = audio.duration * (e.clientX - r.left) / r.width;
+  audio.currentTime = audio.duration*(e.clientX-r.left)/r.width;
   updProg();
 });
 
-document.getElementById('btnBack').addEventListener('click',()=>{
-  sfxClick();
+document.getElementById('btnBack').addEventListener('click', ()=>{
+  sfxCoin();
   goTo('s-choice');
+});
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   GALLERY SYSTEM (BARU!)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const galleryPhotos = [
+  { src: "SnapInsta.to_629817734_17945204916101402_3545651887662491977_n.jpg", caption: "momen bareng pertama kali! kangen ga sih?", date: "2024.01.15" },
+  { src: "SnapInsta.to_630169574_17945204862101402_2174244796551496249_n.jpg", caption: "lucu banget sih kita disini, ngakak terus", date: "2024.02.03" },
+  { src: "SnapInsta.to_630399537_17945204826101402_1437534031166264775_n.jpg", caption: "inget ga ini dimana? seru banget dah", date: "2024.02.20" },
+  { src: "SnapInsta.to_630530769_17945204880101402_4118225899849553599_n.jpg", caption: "senyumnya manis banget deh, bikin meleleh", date: "2024.03.08" },
+  { src: "SnapInsta.to_631104896_17945204844101402_2497465034776631421_n.jpg", caption: "foto random tapi tetep berkesan buat aku", date: "2024.03.25" },
+  { src: "SnapInsta.to_631464758_17945204835101402_5089779741646954850_n.jpg", caption: "kangen moment ini! kapan lagi ya?", date: "2024.04.12" },
+  { src: "SnapInsta.to_631469723_17945204808101402_4849836253658524977_n.jpg", caption: "best photo ever, wallpaperable banget", date: "2024.05.01" },
+  { src: "SnapInsta.to_631607655_17945204895101402_2407882845905686868_n.jpg", caption: "ciieee ada yang gemes nih, siapa hayo", date: "2024.05.20" }
+];
+
+let currentGalleryIndex = 0;
+
+function initGallery() {
+  const strip = document.getElementById('filmStrip');
+  strip.innerHTML = '';
+  
+  // Duplicate for infinite scroll
+  const photos = [...galleryPhotos, ...galleryPhotos, ...galleryPhotos];
+  
+  photos.forEach((photo, idx) => {
+    const frame = document.createElement('div');
+    frame.className = 'film-frame';
+    frame.onclick = () => openPhoto(idx % galleryPhotos.length);
+    if(idx === currentGalleryIndex + galleryPhotos.length) frame.classList.add('active');
+    
+    const leftHoles = document.createElement('div');
+    leftHoles.className = 'sprocket-holes sprocket-left';
+    const rightHoles = document.createElement('div');
+    rightHoles.className = 'sprocket-holes sprocket-right';
+    
+    for(let i=0; i<5; i++) {
+      leftHoles.appendChild(document.createElement('div')).className = 'hole';
+      rightHoles.appendChild(document.createElement('div')).className = 'hole';
+    }
+    
+    const img = document.createElement('img');
+    img.className = 'film-photo';
+    img.src = photo.src;
+    img.alt = photo.caption;
+    
+    const date = document.createElement('div');
+    date.className = 'photo-date';
+    date.textContent = photo.date;
+    
+    frame.appendChild(leftHoles);
+    frame.appendChild(img);
+    frame.appendChild(rightHoles);
+    frame.appendChild(date);
+    strip.appendChild(frame);
+  });
+  
+  updateGalleryIndicator();
+  
+  const container = document.getElementById('filmContainer');
+  container.onmouseenter = () => {
+    strip.classList.add('paused');
+    document.querySelector('.gallery-sub').textContent = '✨ diem dulu buat liat ✨';
+  };
+  container.onmouseleave = () => {
+    strip.classList.remove('paused');
+    document.querySelector('.gallery-sub').textContent = '✨ roll filmnya lagi jalan nih ✨';
+  };
+}
+
+function updateGalleryIndicator() {
+  document.getElementById('galleryIndicator').textContent = 
+    `${currentGalleryIndex + 1} / ${galleryPhotos.length}`;
+}
+
+function nextGalleryPhoto() {
+  burst(window.innerWidth/2, window.innerHeight/2, 15);
+  currentGalleryIndex = (currentGalleryIndex + 1) % galleryPhotos.length;
+  updateGalleryIndicator();
+  highlightCurrentFrame();
+}
+
+function prevGalleryPhoto() {
+  burst(window.innerWidth/2, window.innerHeight/2, 15);
+  currentGalleryIndex = (currentGalleryIndex - 1 + galleryPhotos.length) % galleryPhotos.length;
+  updateGalleryIndicator();
+  highlightCurrentFrame();
+}
+
+function highlightCurrentFrame() {
+  document.querySelectorAll('.film-frame').forEach((f, i) => {
+    f.classList.remove('active');
+    if(i === currentGalleryIndex + galleryPhotos.length) f.classList.add('active');
+  });
+}
+
+function openPhoto(index) {
+  currentGalleryIndex = index;
+  const photo = galleryPhotos[index];
+  document.getElementById('modalPhoto').src = photo.src;
+  document.getElementById('modalText').innerHTML = 
+    `"${photo.caption}"<br><span style="font-size: 10px; color: var(--dim);">${photo.date}</span>`;
+  document.getElementById('modalCounter').textContent = `${index + 1} / ${galleryPhotos.length}`;
+  document.getElementById('photoModal').classList.add('active');
+  burst(window.innerWidth/2, window.innerHeight/2, 30);
+}
+
+function closePhoto() {
+  document.getElementById('photoModal').classList.remove('active');
+}
+
+function changePhoto(dir) {
+  burst(window.innerWidth/2, window.innerHeight/2, 20);
+  currentGalleryIndex = (currentGalleryIndex + dir + galleryPhotos.length) % galleryPhotos.length;
+  const photo = galleryPhotos[currentGalleryIndex];
+  document.getElementById('modalPhoto').style.opacity = '0';
+  setTimeout(() => {
+    document.getElementById('modalPhoto').src = photo.src;
+    document.getElementById('modalText').innerHTML = 
+      `"${photo.caption}"<br><span style="font-size: 10px; color: var(--dim);">${photo.date}</span>`;
+    document.getElementById('modalCounter').textContent = `${currentGalleryIndex + 1} / ${galleryPhotos.length}`;
+    document.getElementById('modalPhoto').style.opacity = '1';
+  }, 200);
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if(document.getElementById('photoModal').classList.contains('active')) {
+    if(e.key === 'ArrowLeft') changePhoto(-1);
+    if(e.key === 'ArrowRight') changePhoto(1);
+    if(e.key === 'Escape') closePhoto();
+  }
 });
 </script>
 </body>
